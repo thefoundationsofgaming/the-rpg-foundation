@@ -1,4 +1,4 @@
-# project-fwRpg
+# The RPG Foundation
 
 A headless-first, web-based RPG systems framework in plain JavaScript.
 The game it will power is untitled; its working title is **PlaceHolder**.
@@ -1384,7 +1384,7 @@ is not a browser/WebGL rendering test. CI remains pinned to Node 24.x.
 
 The framework is **The RPG Foundation**, by Relic & Ember Studios.
 Its repository is [ronkrelic/the-rpg-foundation](https://github.com/ronkrelic/the-rpg-foundation)
-and its builder front door is [the live website](https://ronkrelic.github.io/the-rpg-foundation/).
+and its builder front door is [the live website](https://thefoundationsofgaming.github.io/the-rpg-foundation/).
 The original heading above is retained as historical text under the README's
 append-only convention; it is not the current public framework name. Package
 names and internal module identifiers remain unchanged. Future games fork this
@@ -1556,7 +1556,7 @@ The real measurements above come from the corrected run, with every phase reache
 
 ## First Light: the rendering era opens (December 3, 2026)
 
-[First Light](https://ronkrelic.github.io/the-rpg-foundation/play/) is now the real
+[First Light](https://thefoundationsofgaming.github.io/the-rpg-foundation/play/) is now the real
 start-screen face at docs/play/, superseding the historical stocked-not-wired
 and placeholder statements above. Designed and Made by Relic & Ember Studios.
 We wake worlds.
@@ -2109,7 +2109,7 @@ NODE_ENV=development RPG_DEV_ADMIN=1 node server/local-admin.js
 On PowerShell, set $env:NODE_ENV='development' and $env:RPG_DEV_ADMIN='1',
 then run node server/local-admin.js. The launcher binds only 127.0.0.1:8787
 and allows the existing https://ronkrelic.github.io Pages origin. Open
-https://ronkrelic.github.io/the-rpg-foundation/admin/ in the browser; enter
+https://thefoundationsofgaming.github.io/the-rpg-foundation/admin/ in the browser; enter
 http://127.0.0.1:8787 as Server API origin, then tAdmin / admin. This reuses the
 existing login, Bearer session and account view; it does not add a second login.
 If the browser asks permission for Pages to access the local network, allow it
