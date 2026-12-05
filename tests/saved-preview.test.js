@@ -9,7 +9,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {nativeDocument,descendants} from './creator-dom-helper.js';
 import * as model from '../docs/admin/model.js';
-import {createPauseState,mountPauseMenu,openSavedPreview} from '../docs/play/preview.js';
+import {createPauseState,mountPauseMenu,openSavedPreview} from '../docs/admin/play-preview.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 /** Multiple independent listeners, including native fullscreen and keyboard. */
 function events(target={}){const listeners=new Map();target.addEventListener=(k,f)=>{if(!listeners.has(k))listeners.set(k,new Set());listeners.get(k).add(f);};target.removeEventListener=(k,f)=>listeners.get(k)?.delete(f);target.emit=(k,e={})=>{for(const f of [...(listeners.get(k)??[])])f(e);};return target;}
@@ -67,7 +67,7 @@ test('saved preview: the real swatch door is hidden on every other tab and does 
 async function coordinator(admin){
  const e=environment(),{doc,win}=e,ids=new Map();for(const id of ['creator','editor','pools','readback','room','travelers','enter','restart','message','left','right','near','far']){const n=doc.createElement(id==='travelers'?'select':'div');n.href='https://maker.example/play/';ids.set(id,n);}doc.getElementById=id=>ids.get(id);doc.querySelectorAll=()=>[];
  let frame,steps=0,disposed=0;const messages=[],scene={name:'Saved scene',tick:50},world={player:'saved',snapshot:()=>({entities:[{identity:'saved',pools:{}}]}),step(){steps++;return this.snapshot();}};
- const parent=admin?{postMessage(...args){messages.push(args);}}:win;const context={document:doc,window:win,parent,location:{origin:win.location.origin,search:admin?'?preview=admin&canonOrigin=http%3A%2F%2F127.0.0.1%3A8787':'?traveler=saved'},URLSearchParams,localStorage:{getItem(){return null;}},addEventListener:win.addEventListener,removeEventListener:win.removeEventListener,requestAnimationFrame:f=>{frame=f;return 1;},cancelAnimationFrame(){},loadDefaultCanon:async()=>({saved:true}),loadFirstLevel:async()=>({id:'saved',revision:7,source:'saved',scene}),loadTravelers:()=>[{id:'saved',name:'Saved traveler'}],createSceneWorld:s=>{assert.equal(s,scene);return world;},createRoomView:()=>({render(){},dispose(){disposed++;}}),mountPauseMenu:options=>mountPauseMenu({...options,document:doc,window:{...win,parent}})};
+ const parent=admin?{postMessage(...args){messages.push(args);}}:win;const context={document:doc,window:win,parent,location:{origin:win.location.origin,search:admin?'?preview=admin&canonOrigin=http%3A%2F%2F127.0.0.1%3A8787':'?traveler=saved'},URL,URLSearchParams,localStorage:{getItem(){return null;}},addEventListener:win.addEventListener,removeEventListener:win.removeEventListener,requestAnimationFrame:f=>{frame=f;return 1;},cancelAnimationFrame(){},loadDefaultCanon:async()=>({saved:true}),loadFirstLevel:async()=>({id:'saved',revision:7,source:'saved',scene}),loadTravelers:()=>[{id:'saved',name:'Saved traveler'}],createSceneWorld:s=>{assert.equal(s,scene);return world;},createRoomView:()=>({render(){},dispose(){disposed++;}}),mountPauseMenu:options=>mountPauseMenu({...options,document:doc,window:{...win,parent}})};
  await runInNewContext('(async()=>{'+read('docs/play/first-steps/app.js').replace(/^import .*;$/gm,'')+'})()',context);
  return {...e,ids,messages,get steps(){return steps;},get disposed(){return disposed;},advance(t){frame(t);}};
 }
@@ -81,6 +81,6 @@ test('saved preview: direct Exit clears the local world and returns to its trave
  const e=await coordinator(false);escape(e.win);e.doc.body.children[0].children[2].onclick();assert.deepEqual(e.messages,[]);assert.equal(e.disposed,1);assert.equal(e.doc.activeElement,e.ids.get('travelers'));e.advance(0);e.advance(100);assert.equal(e.steps,0);assert.equal(e.ids.get('restart').disabled,true);
 });
 test('saved preview: no persisted credentials, draft transfer, writes, scene edits or audio additions',()=>{
- const adapter=read('docs/play/preview.js'),app=read('docs/play/first-steps/app.js'),ui=read('docs/admin/ui.js'),html=read('docs/admin/index.html');
+ const adapter=read('docs/admin/play-preview.js'),app=read('docs/play/first-steps/app.js'),ui=read('docs/admin/ui.js'),html=read('docs/admin/index.html');
  assert.doesNotMatch(adapter,/setItem|Authorization|Bearer|localStorage[.[]|sessionStorage[.[]/);assert.doesNotMatch(app,/setItem|fetch\(|method:\s*['"](?:POST|PUT|DELETE)/);assert.match(html,/frame-src 'self'/);assert.match(ui,/Reload living canon/);assert.match(ui,/id!=='swatches'/);assert.match(app,/!pause.paused/);
 });
