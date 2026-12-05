@@ -54,7 +54,6 @@ for(const [index,tab] of TABS.entries()) {
 const playDoor=button('▶',()=>{if(!api)return;savedPreview?.close();savedPreview=openSavedPreview({origin:$('origin').value,trigger:playDoor});},'saved-play-door');
 playDoor.title='Play saved world';playDoor.setAttribute('aria-label','Play saved world');playDoor.hidden=true;
 playDoor.style.cssText='position:fixed;right:1.5rem;bottom:1.5rem;border-radius:50%;width:3.5rem;height:3.5rem;z-index:10';
-screens.get('swatches').append(playDoor);
 // Move the door to the shell so replacing a live scoped editor cannot remove it.
 shell.append(playDoor);
 const areaPicker=el('label','CONTROL AREA','area-picker'),areaSelect=el('select');areaSelect.setAttribute('aria-label','Choose control area');
