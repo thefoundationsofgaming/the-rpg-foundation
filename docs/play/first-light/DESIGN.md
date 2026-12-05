@@ -1,0 +1,23 @@
+# First Light
+
+First Light is an optional learning experience for makers, not a game the studio ships. Play the teacher-world, then open the same scene, mind, and dialogue as editable data. Keep every piece visible. First Steps stays the neutral welcome room; this village stands on separate ground. The name deliberately shares the lineage of the untouched /play demo: that is the engine’s first light; this is the maker’s.
+
+## The law
+
+Light takes the past; the dark keeps it. Crossing from the dark into the light costs memories. The woods hold what the light burns off, and something among the trees decides, piece by piece, whether to give it back. Record this as inspectable project data before turning it into any progression. Do not put story rules in the engine.
+
+## The first evening
+
+Since its founding, the village has kept a great flame in its square. Tonight the First Light is guttering. Two figures came out of the woods together when it began to fail. The traveler kept their memory; nobody knows why. The stranger belongs to the dark and remembers nothing after crossing. They are gentle and lost. “The stranger” is a placeholder; naming them is the owner’s choice.
+
+Begin on a dusk road beside the stranger, with the gate ahead and a warm, stone-gold flame visible beyond it. Reuse the saved-traveler entry. Keep the shapes plain and the sound off. The stranger’s short routine should be readable as mind data. An opening exchange might be: “Were you on the road with me?” / “I remember the trees. Then I stepped into the light, and there was nothing before it.” / “You still remember? I’m glad one of us does.”
+
+Keep it cozy and curious, with soft fear. No bosses or combat-required progression. Later, items, dialogue, quests, minds, conditions, and time teach the systems. Aim for six or seven scenes, about nine minds, and one braid of four or five quests. Every scene teaches something a maker can open. If a scene is only pretty, give it a lesson or cut it.
+
+## Where it ends
+
+The village learns to rest the light for a remembering hour. Memories drift back. The stranger becomes whole and stays as the woods’ voice. This is the intended ending, not opening-scene content.
+
+## What exists now
+
+This file records the design only. It does not register a project, load a scene, or add editable entries. The opening still needs project data, a playable road and gate, the flame, a stranger mind and dialogue, and checks proving the same content can be opened in the editors. Genesis SQL stays untouched. Later legs plant village interiors, two depths of woods, the memory-piece quest braid, and the remembering hour. Append future implementation notes rather than rewriting this record.
