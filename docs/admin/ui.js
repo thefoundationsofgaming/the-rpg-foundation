@@ -7,6 +7,8 @@
  */
 import {TABS as CORE_TABS, PREVIEW_KINDS, leaves, createDraftBook, nextTab, createTheme} from './model.js';
 import {mountCanonEditor} from './canon-editor.js';
+import {openSavedPreview} from '../play/preview.js';
+let savedPreview=null;
 // Keep all 26 existing menu definitions intact; append one independent maker tab.
 const TABS=[...CORE_TABS,{id:'scenes',title:'Scene editor',group:'World maker',description:'Place, wire and playtest public canon scenes.'},{id:'canon',title:'Canon',group:'World maker',description:'Edit generic living definitions without changing genesis SQL.'}];
 let sceneEditor=null,canonEditor=null;
@@ -48,6 +50,13 @@ for(const [index,tab] of TABS.entries()) {
  screens.set(tab.id,screen);tabs.set(tab.id,b);nav.append(b);content.append(screen);
 }
 // A native grouped area picker replaces the long horizontal tab ribbon on phones.
+// A scoped door outside each editor's replaceChildren lifecycle; never a reload.
+const playDoor=button('▶',()=>{if(!api)return;savedPreview?.close();savedPreview=openSavedPreview({origin:$('origin').value,trigger:playDoor});},'saved-play-door');
+playDoor.title='Play saved world';playDoor.setAttribute('aria-label','Play saved world');playDoor.hidden=true;
+playDoor.style.cssText='position:fixed;right:1.5rem;bottom:1.5rem;border-radius:50%;width:3.5rem;height:3.5rem;z-index:10';
+screens.get('swatches').append(playDoor);
+// Move the door to the shell so replacing a live scoped editor cannot remove it.
+shell.append(playDoor);
 const areaPicker=el('label','CONTROL AREA','area-picker'),areaSelect=el('select');areaSelect.setAttribute('aria-label','Choose control area');
 let optionGroup;for(const tab of TABS){if(!optionGroup||optionGroup.label!==tab.group){optionGroup=el('optgroup');optionGroup.label=tab.group;areaSelect.append(optionGroup);}const option=el('option',tab.title);option.value=tab.id;optionGroup.append(option);}
 areaSelect.addEventListener('change',()=>select(areaSelect.value));areaPicker.append(areaSelect);
@@ -56,6 +65,7 @@ layout.append(nav,content);shell.append(mast,bar,areaPicker,layout);panel.replac
 const accountContents=el('div');accountContents.append(...original);
 /** Separate selection and keyboard focus; native Enter/Space activates buttons. */
 function select(id,focus=false) {
+ playDoor.hidden=id!=='swatches';
  active=id;shell.dataset.active=id;areaSelect.value=id;
  for(const tab of TABS){const on=tab.id===id,b=tabs.get(tab.id);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;screens.get(tab.id).hidden=!on;}
  if(focus)screens.get(id).focus();
@@ -183,5 +193,5 @@ function renderAll() {
 }
 /** Reload replaces the entire snapshot; late responses after logout are ignored. */
 async function load(){if(!api)return;const current=++epoch;reloadButton.disabled=true;state.textContent='Reading living canon…';book.clear();snapshot=null;renderAll();try{const data=await api('/admin/canon');if(current!==epoch)return;snapshot=data;state.textContent=data.rows.length+' living rows · immutable genesis';renderAll();say('Living canon loaded. The Canon tab saves revision-pinned JSON. Legacy drafts are previews only; the genesis writer is retired.');}catch{if(current===epoch){state.textContent='Canon unavailable';say('Canon read failed. No defaults were invented and no files were changed.');}}finally{if(current===epoch)reloadButton.disabled=false;}}
-globalThis.canonWorkshop={open(client){api=client;document.body.classList.add('logged-in');select('desk');load();tabs.get('desk').focus();},clear(){for(const editor of areaEditors.values())editor.dispose();areaEditors.clear();sceneEditor?.dispose();sceneEditor=null;canonEditor?.dispose();canonEditor=null;epoch++;api=null;snapshot=null;book.clear();document.body.classList.remove('logged-in');reloadButton.disabled=false;renderAll();}};
+globalThis.canonWorkshop={open(client){api=client;document.body.classList.add('logged-in');select('desk');load();tabs.get('desk').focus();},clear(){savedPreview?.close();savedPreview=null;playDoor.hidden=true;for(const editor of areaEditors.values())editor.dispose();areaEditors.clear();sceneEditor?.dispose();sceneEditor=null;canonEditor?.dispose();canonEditor=null;epoch++;api=null;snapshot=null;book.clear();document.body.classList.remove('logged-in');reloadButton.disabled=false;renderAll();}};
 renderAll();
