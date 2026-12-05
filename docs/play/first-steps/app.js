@@ -8,7 +8,7 @@ import { loadTravelers } from '../night-grove/logic.js';
 import { createSceneWorld } from '../../admin/scene-world.js';
 import { createRoomView } from './view.js';
 import { loadFirstLevel } from '../../admin/first-level-client.js';
-import { mountPauseMenu } from '../preview.js';
+import { mountPauseMenu } from '../../admin/play-preview.js';
 const $=id=>document.getElementById(id),keys=new Set();
 const storage=Object.freeze({getItem:key=>globalThis.localStorage.getItem(key)});
 const query=new URLSearchParams(location.search),origin=query.get('canonOrigin')??undefined;
