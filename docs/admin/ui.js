@@ -7,7 +7,7 @@
  */
 import {TABS as CORE_TABS, PREVIEW_KINDS, leaves, createDraftBook, nextTab, createTheme} from './model.js';
 import {mountCanonEditor} from './canon-editor.js';
-import {openSavedPreview} from '../play/preview.js';
+import {openSavedPreview} from './play-preview.js';
 let savedPreview=null;
 // Keep all 26 existing menu definitions intact; append one independent maker tab.
 const TABS=[...CORE_TABS,{id:'scenes',title:'Scene editor',group:'World maker',description:'Place, wire and playtest public canon scenes.'},{id:'canon',title:'Canon',group:'World maker',description:'Edit generic living definitions without changing genesis SQL.'}];
