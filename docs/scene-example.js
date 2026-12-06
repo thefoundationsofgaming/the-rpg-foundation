@@ -5,9 +5,59 @@ import { createSceneWorld, createSceneDialogue } from './admin/scene-world.js';
 import { editorSnapshot, validateScene } from './admin/scene-model.js';
 import { createRoomView } from './play/first-steps/view.js';
 
+/**
+ * Make the saved-traveler example fill the browser viewport, not device fullscreen.
+ * The canvas keeps its layout size in CSS pixels: createRoomView already observes
+ * that size and updates its backing buffer and camera together. Keeping the original
+ * canvas and pointer handlers also preserves drag and movement input.
+ * @param {HTMLCanvasElement} canvas The example's existing scene canvas.
+ */
+function mountViewportChrome(canvas) {
+  const main = canvas.closest('main');
+  const hud = document.createElement('div');
+  hud.className = 'scene-example-hud';
+  const controls = document.createElement('div');
+  controls.className = 'scene-example-controls';
+  // Preserve the original elements, labels, and focus order in two edge panels.
+  canvas.before(hud);
+  for (const child of Array.from(main.children)) {
+    if (child === hud) break;
+    hud.append(child);
+  }
+  canvas.after(controls);
+  while (controls.nextElementSibling && controls.nextElementSibling.tagName !== 'SCRIPT') {
+    controls.append(controls.nextElementSibling);
+  }
+  const style = document.createElement('style');
+  style.textContent = `
+    body.scene-example-viewport { padding: 0; overflow: hidden; }
+    .scene-example-viewport main { position: fixed; inset: 0; max-width: none; margin: 0; }
+    .scene-example-viewport #scene {
+      position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; border: 0;
+    }
+    .scene-example-hud, .scene-example-controls, .scene-example-conversation:not(:empty) {
+      position: absolute; z-index: 1; box-sizing: border-box;
+      max-width: min(32rem, 100% - 1rem); overflow: auto;
+      padding: .25rem .65rem; border-radius: .4rem; background: #241e25f2;
+    }
+    .scene-example-hud { top: .5rem; left: .5rem; max-height: 37%; }
+    .scene-example-hud h1 { margin: .25rem 0; font-size: 1.25rem; }
+    .scene-example-hud p { margin: .35rem 0; }
+    .scene-example-controls { bottom: .5rem; left: .5rem; max-height: 26%; }
+    .scene-example-controls nav { margin: .2rem 0; }
+    .scene-example-conversation:not(:empty) { right: .5rem; bottom: 28%; max-height: 30%; }
+    .scene-example-conversation:has(> button[hidden] + div:empty) { display: none; }
+  `;
+  document.head.append(style);
+  document.body.classList.add('scene-example-viewport');
+  // Keep the live status in the HUD; conversations get their own edge panel.
+  return main;
+}
+
 export async function mountSceneExample(project, input) {
   const $ = id => document.getElementById(id);
   const canvas = $('scene'), select = $('travelers'), enter = $('enter'), status = $('status');
+  const chrome = mountViewportChrome(canvas);
   const keys = new Set();
   const storage = Object.freeze({ getItem: key => globalThis.localStorage.getItem(key) });
   const query = new URLSearchParams(location.search);
@@ -51,7 +101,8 @@ export async function mountSceneExample(project, input) {
         }
       };
       panel.append(prompt, speech);
-      status.after(panel);
+      panel.className = 'scene-example-conversation';
+      chrome.insertBefore(panel, canvas);
     }
     function dismiss() {
       talk?.end();
