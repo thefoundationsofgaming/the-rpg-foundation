@@ -107,7 +107,7 @@ function travelerPosition(world) {
 
 /** Walk in a single direction without relying on a particular tick stride. */
 function walkUntil(world, key, arrived) {
-  for (let i = 0; i < 100 && !arrived(travelerPosition(world)); i++) world.step(new Set([key]));
+  for (let i = 0; i < 300 && !arrived(travelerPosition(world)); i++) world.step(new Set([key]));
   assert.ok(arrived(travelerPosition(world)), 'traveler reached the expected coordinate');
 }
 
@@ -289,3 +289,4 @@ test('First Light second depth: exact display thresholds reverse, passive glimme
   }
   assert.ok(JSON.stringify(scene).length <= 14_000);
 });
+Allow full-depth walks in First Light tests
