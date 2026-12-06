@@ -19,13 +19,16 @@ const sync = value => {
   if (value && typeof value.then === 'function') throw new TypeError('Synchronous world composition required');
   return value;
 };
+/** Maximum UTF-8 request bytes for a scene save, including its JSON wrapper. */
+const MAX_SCENE_SAVE_BODY_BYTES = 32_768;
+
 /** Bound JSON input; no raw parser/service errors or credentials reach responses. */
-async function body(req) {
+async function body(req, maxBytes = 16_384) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw fail(415, 'JSON required');
   let bytes = 0, parts = [];
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > 16384) throw fail(413, 'Body too large');
+    if (bytes > maxBytes) throw fail(413, 'Body too large');
     parts.push(chunk);
   }
   try {
@@ -301,7 +304,8 @@ export async function openHttpServer(server, { world, host = '127.0.0.1', port =
           return reply(200, record);
         }
         if (method === 'POST' && !sceneRoute[1] || method === 'DELETE' && sceneRoute[1]) {
-          const data = await body(req);
+          // Scene saves carry serialized authoring data; deletes and other routes keep the default.
+          const data = await body(req, method === 'POST' ? MAX_SCENE_SAVE_BODY_BYTES : undefined);
           authenticate(req, 'admin'); // Streamed bodies cannot prolong revoked credentials.
           try {
             if (method === 'DELETE') return reply(200, store.remove(sceneRoute[1], data.revision));

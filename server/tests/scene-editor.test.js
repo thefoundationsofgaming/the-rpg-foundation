@@ -59,3 +59,31 @@ test('scene-http: editor save to canon to playtest loads identical data and real
 test('scene-http: public payload contains authored scene content, never private accounts or credentials',async t=>{
  const f=await wire(t),privateBefore=readFileSync(f.privatePath);await f.api('/admin/scenes','POST',{id:null,revision:0,scene:newScene()},f.token);const r=await f.api('/canon/scenes');assert.deepEqual(Object.keys(r.data),['scenes']);assert.deepEqual(Object.keys(r.data.scenes[0]).sort(),['id','revision','scene']);assert.doesNotMatch(JSON.stringify(r.data),/credential_|password|tadmin|token|characterId/);assert.deepEqual(readFileSync(f.privatePath),privateBefore);
 });
+
+/** Exercise the authenticated scene save path at both serialization and wire limits. */
+test('scene wire: accepts an expanded scene and rejects bodies above 32 KiB', async t => {
+ const {api,token}=await wire(t),scene=newScene();
+ // Reuse a valid recipe under distinct shelf keys without touching demo data.
+ for(let i=0;JSON.stringify(scene).length<20_000;i++)scene.recipes['extra-'+i]=scene.recipes.authored;
+ const length=JSON.stringify(scene).length;
+ assert.ok(length>16_384 && length<28_000);
+ const data={id:null,revision:0,scene};
+ const saved=await api('/admin/scenes','POST',data,token);
+ assert.equal(saved.status,201);
+ assert.deepEqual(saved.data.scene,scene);
+ // Keep the same valid scene, padding only the JSON wrapper by exactly one byte over the cap.
+ const padding=32_769-Buffer.byteLength(JSON.stringify({...data,padding:''}));
+ assert.ok(padding>0);
+ const oversized={...data,padding:'x'.repeat(padding)};
+ assert.equal(Buffer.byteLength(JSON.stringify(oversized)),32_769);
+ const rejected=await api('/admin/scenes','POST',oversized,token);
+ assert.equal(rejected.status,413);
+});
+
+/** Lock the validator's size rejection independently of the HTTP byte limit. */
+test('scene validator: rejects serialized input above 28,000 characters', () => {
+ const scene=newScene();
+ // The size check runs before field validation, so no demo content is needed.
+ scene.name='x'.repeat(28_000);
+ assert.throws(()=>validateScene(scene),{name:'TypeError',message:'Scene exceeds 28000 characters'});
+});

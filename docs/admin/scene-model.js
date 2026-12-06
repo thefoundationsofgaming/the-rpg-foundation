@@ -25,9 +25,14 @@ export function newScene(name='Untitled place'){
   recipes:{authored:copy(GROVE.npc.appearance)},stats:[copy(GROVE.capacity)],pools:[copy(GROVE.vital)],healthPool:GROVE.vital.key,
   attacks:copy(GROVE.attacks),behaviors:Object.fromEntries(VERBS.map(verb=>[verb,{graph:{entry:'active',states:[{key:'active',intent:intents[verb],transitions:[]}]},profile:{radius:12,targetKinds:['traveler'],poolKey:GROVE.vital.key}}])),entities:[]};
 }
+/** Maximum UTF-16 code units in serialized scene JSON, shared by the editor and server validator. */
+const MAX_SERIALIZED_SCENE_LENGTH = 28_000;
+
 /** Detached, bounded, closed envelope; seed SQL and private data are not fields. */
 export function validateScene(input){
- const text=JSON.stringify(input);if(!text||text.length>14000)refuse('Scene exceeds 14000 characters');
+ const text=JSON.stringify(input);
+ // Bound the serialized scene before cloning it or validating its fields.
+ if(!text||text.length>MAX_SERIALIZED_SCENE_LENGTH)refuse(`Scene exceeds ${MAX_SERIALIZED_SCENE_LENGTH} characters`);
  const s=JSON.parse(text),expected=Object.keys(newScene()).sort().join();
  if(!s||Object.keys(s).filter(k=>k!=='libraryRefs').sort().join()!==expected||s.version!==1)refuse('Unknown scene fields or version');
  if(typeof s.name!=='string'||!s.name.trim()||s.name.length>100||!point(s.spawn))refuse('Scene name and finite spawn required');

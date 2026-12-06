@@ -3017,7 +3017,7 @@ Public GETs and editor opens read current storage rather than a startup snapshot
   authoring inputs. Angles are radians. Camera state belongs only to the view.
 - No undo in v1; explicit save, unsaved-discard and delete confirmations. Drafts
   are session-memory only and are discarded on logout/reload.
-- V1 bounds: 64 entities and 14,000 JSON characters per scene, inside the existing
+- V1 bounds: 64 entities and 28,000 JSON characters per scene, inside the existing
   bounded HTTP body. Authored recipe shelves can be hand-edited as plain data;
   the UI assigns them rather than exposing primitive dressing controls.
 - Behavior shelf uses existing wait/move/follow/retreat/attack/patrol semantics.
@@ -3098,7 +3098,7 @@ This deliberately favors reproducible scenes over automatic linked-look updates.
 Legacy inline scene recipes remain supported. Recipes retain exactly
 {pieces:[{id,geometry,args,position,color,scale,rotation}]} and render through the
 existing scene/figure primitive path. Limits remain bounded: 200 pieces, 12,000
-recipe characters, and the existing 14,000-character scene envelope.
+recipe characters, and the existing 28,000-character scene envelope.
 
 ### Local acceptance (API server required)
 

@@ -287,5 +287,5 @@ test('First Light second depth: exact display thresholds reverse, passive glimme
     assert.deepEqual(authored.poolKeys, []);
     assert.ok(![project.dialogue, ...project.dialogues].some(binding => binding.entity === id));
   }
-  assert.ok(JSON.stringify(scene).length <= 14_000);
+  assert.ok(JSON.stringify(scene).length <= 28_000);
 });
