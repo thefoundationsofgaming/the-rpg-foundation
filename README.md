@@ -3362,3 +3362,16 @@ node server/local-admin.js
 9. Also visit First Steps directly, enter a saved traveler, Escape then Exit:
    confirm the traveler picker returns rather than the admin panel. Check denied
    fullscreen fallback and the no-traveler/error Exit path as additional checks.
+
+## Ground-footprint movement (opt-in)
+
+Scene projects can set `constrainToGround: true` and list their existing static
+`groundEntityIds`. The scene player projects those entities' unrotated box
+pieces onto XZ using the same positions, dimensions and scales as the renderer.
+No extra footprint geometry is authored. Leave the flag unset or false to keep
+unrestricted movement. Headless compositions can pass the equivalent rectangle
+union as `policy.groundFootprint` alongside `MOVEMENT_DEFAULTS`.
+
+Movement spends normal travel time to reach the first uncovered edge, then ends
+that transit with `movement.cancelled` (reason `Ground boundary`). Holes and gaps
+stay uncovered; the policy does not reroute, change height or move spawn points.

@@ -10,7 +10,7 @@ import { ManualClock } from '../runtime/src/core/clock.js';
 import { SerialIdGenerator } from '../runtime/src/core/identity.js';
 import { DefinitionRegistry } from '../runtime/src/core/registry.js';
 import { EntityRegistry } from '../runtime/src/systems/entities.js';
-import { MovementSystem } from '../runtime/src/systems/movement.js';
+import { MovementSystem, MOVEMENT_DEFAULTS } from '../runtime/src/systems/movement.js';
 import { CombatIntentSystem } from '../runtime/src/systems/combat-intents.js';
 import { PoolSystem,registerPool } from '../runtime/src/systems/pools.js';
 import { StatBlock,registerStat } from '../runtime/src/systems/stats.js';
@@ -22,10 +22,30 @@ import { LocalHost } from '../runtime/src/hosts/local-host.js';
 import { composeFigure } from '../play/figure.js';
 import { controlIntent } from '../play/night-grove/logic.js';
 import { copy,validateScene } from './scene-model.js';
+/**
+ * Project groundEntityIds labels static scene entities; their rendered box
+ * pieces are the sole geometry source. Projecting their existing local scale
+ * and translation onto XZ preserves seams, gaps and holes without duplicating
+ * dimensions. Rotated or non-box pieces are rejected rather than approximated.
+ */
+export function deriveGroundFootprint(scene, ids) {
+ if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length) throw new TypeError('Ground entity IDs required');
+ return ids.flatMap(id => {
+  const entity = scene.entities.find(e => e.id === id);
+  if (!entity || entity.behavior !== null || Object.values(entity.rotation).some(Boolean)) throw new TypeError('Ground requires static unrotated entities');
+  return scene.recipes[entity.appearance].pieces.map(piece => {
+   if (piece.geometry !== 'box' || piece.rotation.some(Boolean)) throw new TypeError('Ground requires unrotated box pieces');
+   const x = entity.position.x + piece.position[0], z = entity.position.z + piece.position[2];
+   const w = Math.abs(piece.args[0] * piece.scale[0]) / 2, d = Math.abs(piece.args[2] * piece.scale[2]) / 2;
+   return {minX:x-w,maxX:x+w,minZ:z-d,maxZ:z+d};
+  });
+ });
+}
 /** Build fresh, detached authorities. Saved traveler is ONLY read by composeFigure. */
-export function createSceneWorld(input,traveler,canon){
+export function createSceneWorld(input,traveler,canon,project){
  const data=validateScene(input),events=new EventBus(),clock=new ManualClock(),entities=new EntityRegistry({events});
- const movement=new MovementSystem({entities,clock,events}),poolRegistry=new DefinitionRegistry(),stats=new DefinitionRegistry(),graphs=new DefinitionRegistry();
+ const policy=project?.constrainToGround===true ? {...MOVEMENT_DEFAULTS,groundFootprint:deriveGroundFootprint(data,project.groundEntityIds)} : MOVEMENT_DEFAULTS;
+ const movement=new MovementSystem({entities,clock,events,policy}),poolRegistry=new DefinitionRegistry(),stats=new DefinitionRegistry(),graphs=new DefinitionRegistry();
  data.stats.forEach(s=>registerStat(stats,s));data.pools.forEach(p=>registerPool(poolRegistry,p));
  // BehaviorSystem's vocabulary is keyed by kind. Unique authored ids preserve
  // independently assigned profiles while leaving framework semantics untouched.

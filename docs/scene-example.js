@@ -121,7 +121,7 @@ export async function mountSceneExample(project, input) {
       try {
         const traveler = travelers.find(candidate => candidate.id === select.value);
         if (!traveler) return;
-        world = createSceneWorld(scene, traveler, canon);
+        world = createSceneWorld(scene, traveler, canon, project);
         pulseTick = 0;
         dismiss();
         clear();

@@ -1,5 +1,5 @@
 /**
- * Sole entity placement and transit authority (one instance per world). No terrain, renderer or ambient time.
+ * Sole entity placement and transit authority (one instance per world). No renderer or ambient time.
  * Trusted composition enrolls an existing population identity once; controllers
  * submit routes, never coordinates to assign. All public pictures are detached
  * and deeply frozen. Clock deltas are milliseconds; speed is world units/second.
@@ -27,21 +27,63 @@ function key(v) { return typeof v === 'string' && v.length > 0; }
 /** Detached event/API boundaries must not lend callers mutable state. */
 function picture(v) { return freezeData(copyData(v)); }
 
+/**
+ * Ground coverage is the union of closed axis-aligned XZ rectangles. Composition
+ * supplies projected bounds, never renderer objects. Gaps are not walkable.
+ * Intersect each rectangle with the segment as a parameter interval, then keep
+ * only the connected prefix starting at zero. A later island cannot be reached
+ * by crossing a gap, even when the destination itself is on ground.
+ */
+function groundPrefix(from, to, footprint) {
+  const intervals = [];
+  for (const bounds of footprint) {
+    let start = 0, end = 1;
+    for (const [axis, min, max] of [['x', bounds.minX, bounds.maxX], ['z', bounds.minZ, bounds.maxZ]]) {
+      const delta = to[axis] - from[axis];
+      if (!delta) {
+        if (from[axis] < min || from[axis] > max) { end = -1; break; }
+        continue;
+      }
+      const a = (min - from[axis]) / delta, b = (max - from[axis]) / delta;
+      start = Math.max(start, Math.min(a, b));
+      end = Math.min(end, Math.max(a, b));
+    }
+    if (start <= end) intervals.push({ start, end, bounds });
+  }
+  intervals.sort((a, b) => a.start - b.start);
+  let fraction = 0, last;
+  for (const interval of intervals) {
+    if (interval.start > fraction) break;
+    if (interval.end > fraction) { fraction = interval.end; last = interval.bounds; }
+  }
+  return { fraction, last };
+}
+
 /** Single authority; inject the same population, clock and bus used by the world. */
 export class MovementSystem {
   #entities; #clock; #events; #policy; #records = new Map(); #busy = false;
   /**
    * @param {object} options {entities, clock, events, policy?}. No subscriptions or timers.
+   * Optional policy.groundFootprint is an array of {minX,maxX,minZ,maxZ} bounds.
+   * Omit it for unrestricted movement and the original snapshot shape. An
+   * enabled policy is saved with the movement state. Height is not constrained.
    * @throws {TypeError} Invalid services or unsafe plain-data policy.
    */
   constructor({ entities, clock, events, policy = MOVEMENT_DEFAULTS } = {}) {
     if (typeof entities?.exists !== 'function' || typeof clock?.now !== 'function'
       || typeof events?.publish !== 'function') throw new TypeError('Movement services required');
-    if (!shape(policy, Object.keys(MOVEMENT_DEFAULTS))
+    if (!shape(policy, [...Object.keys(MOVEMENT_DEFAULTS), ...(Object.hasOwn(policy ?? {}, 'groundFootprint') ? ['groundFootprint'] : [])])
       || !speed(policy.maxSpeed, 1000000) || !speed(policy.defaultSpeed, policy.maxSpeed)
       || !speed(policy.maxCoordinate, 1000000000000)
       || !Number.isSafeInteger(policy.maxWaypoints) || policy.maxWaypoints < 1
       || policy.maxWaypoints > 10000) throw new TypeError('Invalid movement policy');
+    if (Object.hasOwn(policy, 'groundFootprint')) {
+      const f = copyData(policy.groundFootprint);
+      if (!Array.isArray(f) || !f.length || f.some(b =>
+        !shape(b, ['minX', 'maxX', 'minZ', 'maxZ']) ||
+        !Object.values(b).every(n => Number.isFinite(n) && Math.abs(n) <= policy.maxCoordinate) ||
+        b.minX >= b.maxX || b.minZ >= b.maxZ)) throw new TypeError('Invalid ground footprint');
+    }
     this.#entities = entities; this.#clock = clock; this.#events = events;
     this.#policy = picture(policy);
     this.#now();
@@ -172,10 +214,25 @@ export class MovementSystem {
         moved++;
         const notices = [];
         // A single distance budget spans waypoints; unused distance is never banked.
+        let stopped = false;
         while (r.transit.waypoints.length) {
           const target = r.transit.waypoints[0];
           const dx = target.x - r.position.x, dy = target.y - r.position.y, dz = target.z - r.position.z;
           const distance = Math.hypot(dx, dy, dz);
+          if (this.#policy.groundFootprint) {
+            const { fraction, last } = groundPrefix(r.position, target, this.#policy.groundFootprint);
+            if (fraction < 1 && distance * fraction <= budget) {
+              // Clamp only the computed boundary point to remove rounding error,
+              // never a requested destination. Zero progress preserves position.
+              if (fraction > 0) r.position = {
+                x: Math.max(last.minX, Math.min(last.maxX, r.position.x + dx * fraction)),
+                y: r.position.y + dy * fraction,
+                z: Math.max(last.minZ, Math.min(last.maxZ, r.position.z + dz * fraction)),
+              };
+              stopped = true;
+              break;
+            }
+          }
           if (distance > budget) {
             const fraction = budget / distance;
             r.position = { x: r.position.x + dx * fraction, y: r.position.y + dy * fraction, z: r.position.z + dz * fraction };
@@ -186,10 +243,11 @@ export class MovementSystem {
         }
         const id = r.transit.id;
         const arrived = r.transit.waypoints.length === 0;
-        if (arrived) r.transit = null;
+        if (arrived || stopped) r.transit = null;
         // Finish state first; listeners cannot interrupt or replace a route mid-tick.
         for (const n of notices) this.#event('waypointReached', r, { id, ...n });
-        if (arrived) this.#event('arrived', r, { id });
+        if (stopped) this.#event('cancelled', r, { id, reason: 'Ground boundary' });
+        else if (arrived) this.#event('arrived', r, { id });
       }
       return moved;
     } finally { this.#busy = false; }

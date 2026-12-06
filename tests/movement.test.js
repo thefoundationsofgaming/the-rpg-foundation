@@ -11,10 +11,10 @@ import { ServerHost } from '../src/hosts/server-host.js';
 
 const p = (x = 0, y = 0, z = 0) => ({ x, y, z });
 /** Fresh headless graph and ordered event trace for every test. */
-function world() {
+function world(groundFootprint) {
   const events = new EventBus(), clock = new ManualClock();
   const entities = new EntityRegistry({ events });
-  const movement = new MovementSystem({ events, clock, entities });
+  const movement = new MovementSystem({ events, clock, entities, policy: groundFootprint ? { ...MOVEMENT_DEFAULTS, groundFootprint } : MOVEMENT_DEFAULTS });
   const trace = [];
   for (const topic of ['started', 'waypointReached', 'arrived', 'cancelled', 'rejected']) {
     events.subscribe('movement.' + topic, data => trace.push({ topic, data }));
@@ -258,4 +258,42 @@ test('movement: replay of an older accepted intent stays rejected after later jo
   const restored = MovementSystem.restore(w.movement.snapshot(), w);
   assert.match(restored.move('alice', intent(a, 'first')).reason, /Duplicate/);
   assert.match(restored.move('alice', intent(a, 'second')).reason, /Duplicate/);
+});
+
+
+const ground = (minX, maxX, minZ, maxZ) => ({ minX, maxX, minZ, maxZ });
+const walk = (w, id, name, destination, ms = 10000) => {
+  assert.equal(w.movement.move('alice', intent(id, name, destination)).accepted, true);
+  w.advance(ms);
+  return w.movement.lookup(id).position;
+};
+
+test('ground footprint: default-off movement passes a would-be edge', () => {
+  const w = world(), id = w.spawn();
+  assert.deepEqual(walk(w, id, 'outside', p(8)), p(8));
+  assert.deepEqual(w.movement.snapshot().policy, MOVEMENT_DEFAULTS);
+});
+
+test('ground footprint: straight movement spends travel time to the exact edge', () => {
+  const w = world([ground(-2, 3, -2, 2)]), id = w.spawn();
+  assert.deepEqual(walk(w, id, 'outside', p(8), 1000), p(2));
+  w.advance(1000);
+  assert.deepEqual(w.movement.lookup(id).position, p(3));
+  assert.equal(w.movement.lookup(id).transit, null);
+  assert.equal(w.trace.at(-1).data.reason, 'Ground boundary');
+});
+
+test('ground footprint: diagonal edge stop is stable and permits inward movement', () => {
+  const w = world([ground(-2, 3, -4, 4)]), id = w.spawn();
+  assert.deepEqual(walk(w, id, 'diagonal', p(6, 0, 4)), p(3, 0, 2));
+  for (let i = 0; i < 8; i++) assert.deepEqual(walk(w, id, 'repeat-' + i, p(6, 0, 4)), p(3, 0, 2));
+  assert.deepEqual(walk(w, id, 'inward', p(1, 0, 1)), p(1, 0, 1));
+});
+
+test('ground footprint: cannot cross an interior hole to a covered destination', () => {
+  const w = world([ground(-2, 1, -2, 2), ground(3, 5, -2, 2),
+    ground(1, 3, -2, -1), ground(1, 3, 1, 2)]), id = w.spawn();
+  assert.deepEqual(walk(w, id, 'across', p(4)), p(1));
+  assert.deepEqual(walk(w, id, 'along-edge', p(1, 0, 1)), p(1, 0, 1));
+  assert.deepEqual(walk(w, id, 'over-seams', p(4, 0, 1)), p(4, 0, 1));
 });
