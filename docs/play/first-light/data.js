@@ -22,7 +22,10 @@ export const project = {
     {"entity":"oren","range":1.5,"tree":{"key":"oren-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Oren","lines":["Were you one of the two on the road? I was setting out a bench when I saw you.","There is room by the hearth for both of you."],"terminal":true}]}},
     {"entity":"lina","range":1.25,"tree":{"key":"lina-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Lina","lines":["I keep a wick ready for every lantern. The first ones were lit from the stones in the square.","The flame has been low lately. I hope it is only the wind."],"terminal":true}]}},
     {"entity":"tess","range":1.25,"tree":{"key":"tess-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Tess","lines":["There is bread on the board. We have shared the first loaf since the village was new.","Were you one of the two who came out of the woods? There is enough for both."],"terminal":true}]}},
-    {"entity":"iven","range":1.25,"tree":{"key":"iven-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Iven","lines":["In the old telling, people came out of the woods even before we had a gate.","I used to know how that part went. Sit a while; it might come back."],"terminal":true}]}}
+    {"entity":"iven","range":1.25,"tree":{"key":"iven-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Iven","lines":["In the old telling, people came out of the woods even before we had a gate.","I used to know how that part went. Sit a while; it might come back."],"terminal":true}]}},
+    {"entity":"nell","range":1.25,"tree":{"key":"nell-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Nell","lines":["I sweep this road right to the gate. The first neighbors laid it so nobody had to come home through mud.","The flame looked small from here tonight. Did you and your friend see it from the trees?"],"terminal":true}]}},
+    {"entity":"bram","range":1.25,"tree":{"key":"bram-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Bram","lines":["My family has watched this gate since it was two posts and a rope. A light in the square tells us who is nearly home.","It dipped just before you two appeared. I am glad you both made it in."],"terminal":true}]}},
+    {"entity":"pip","range":1.25,"tree":{"key":"pip-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Pip","lines":["I like the story where everyone brought one stick to start the fire. I would have brought two.","When you told your friend about the bend in the path, they looked surprised. Do you remember it differently?"],"terminal":true}]}}
   ],
   "law": {
     "id": "light-and-memory",
@@ -43,6 +46,10 @@ export const scene = {
     "path": {"pieces":[{"id":"shoulder","geometry":"box","args":[2.7,0.15,3],"position":[0,-0.1,8],"color":"#766958","scale":[1,1,1],"rotation":[0,0,0]},{"id":"track","geometry":"box","args":[1.55,0.15,17],"position":[0,-0.1,18],"color":"#605d56","scale":[1,1,1],"rotation":[0,0,0]}]},
     "woodland-tree": {"pieces":[{"id":"trunk","geometry":"box","args":[0.34,1.85,0.34],"position":[0,0.78,0],"color":"#515053","scale":[1,1,1],"rotation":[0,0,0]},{"id":"canopy","geometry":"box","args":[2.05,1.65,1.85],"position":[0,2.17,0],"color":"#33474a","scale":[1,1,1],"rotation":[0,0,0]},{"id":"crown","geometry":"box","args":[1.4,0.7,1.25],"position":[0,3.1,0],"color":"#394e51","scale":[1,1,1],"rotation":[0,0,0]}]},
     "kept-glimmer": {"pieces":[{"id":"glimmer","geometry":"box","args":[0.2,0.18,0.19],"position":[0,0.12,0],"color":"#b7d9e4","scale":[1,1,1],"rotation":[0,0,0]}]},
+    // Reuse the two-piece silhouette; coat colors distinguish each station.
+    "nell": {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#526c51","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
+    "bram": {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#79634d","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
+    "pip": {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#756486","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
     figure: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#685a77","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
     mara: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#8d5348","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
     oren: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#587064","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
@@ -78,6 +85,9 @@ export const scene = {
     "lina-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
     "tess-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
     "iven-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
+    "nell-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
+    "bram-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
+    "pip-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
     "gate-wait": {
       "graph": {"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},
       "profile": {"radius":0,"targetKinds":[],"poolKey":"vital"}
@@ -93,6 +103,10 @@ export const scene = {
     {"id":"tree-west-far","name":"tree-west-far","appearance":"woodland-tree","position":{"x":-4,"y":0,"z":23},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"tree-east-far","name":"tree-east-far","appearance":"woodland-tree","position":{"x":2.7,"y":0,"z":24},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"kept-glimmer","name":"kept-glimmer","appearance":"kept-glimmer","position":{"x":1.05,"y":0,"z":22},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    // Set these stations off the travel line and clear of the doorways.
+    {"id":"nell","name":"Nell","appearance":"nell","position":{"x":-2,"y":0,"z":0.4},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"nell-station","poolKeys":["vital"]},
+    {"id":"bram","name":"Bram","appearance":"bram","position":{"x":2.6,"y":0,"z":-3.5},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"bram-station","poolKeys":["vital"]},
+    {"id":"pip","name":"Pip","appearance":"pip","position":{"x":-3.2,"y":0,"z":-4.8},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"pip-station","poolKeys":["vital"]},
     // Keep the gate centerline clear and the existing outdoor stations on the square.
     {"id":"mara","name":"Mara","appearance":"mara","position":{"x":-1.7,"y":0,"z":-5.8},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"mara-station","poolKeys":["vital"]},
     {"id":"oren","name":"Oren","appearance":"oren","position":{"x":2.6,"y":0,"z":-8.2},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"oren-station","poolKeys":["vital"]},

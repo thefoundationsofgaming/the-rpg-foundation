@@ -225,3 +225,26 @@ test('First Light woods: scene and mood authoring data are valid', () => {
   assert.ok(scene.entities.filter(entity => entity.position.z >= lightSteps[0].fromZ)
     .every(entity => entity.behavior === null));
 });
+
+/** Walk from the shared spawn to each outdoor station and use the live proximity binding. */
+for (const [id, speaker, side, x, z] of [["nell","Nell","a",-2,0.4],["bram","Bram","d",2.6,-3.5],["pip","Pip","a",-3.2,-4.8]]) {
+  test('First Light village: ' + speaker + ' assembles a mind and opens a greeting', () => {
+    const world = openingWorld();
+    const binding = project.dialogues.find(candidate => candidate.entity === id);
+    assert.ok(binding);
+    const talk = createSceneDialogue(scene, binding);
+    world.step(new Set());
+    const npc = placedAt(world, id);
+    assert.ok(npc.mind);
+    assert.deepEqual(npc.position, { x, y: 0, z });
+    assert.equal(talk.begin(world, world.snapshot()), null);
+    // Keep the approach on the centerline until level with the station.
+    walkUntil(world, 'w', at => at.z <= z);
+    walkUntil(world, side, at => Math.abs(at.x - x) < 0.35);
+    const node = talk.begin(world, world.snapshot());
+    assert.equal(node?.speaker, speaker);
+    assert.equal(node.lines.length, 2);
+    assert.equal(node.terminal, true);
+    assert.deepEqual(placedAt(world, id).position, { x, y: 0, z });
+  });
+}

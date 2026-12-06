@@ -49,3 +49,7 @@ The lantern room, bake room, and telling room are cutaways on the same walkable 
 The road narrows to a track on the same extended ground, with sparse trees on either side. Three editable depth thresholds in `data.js` cool and dim the canvas as the traveler walks in; walking out reverses the steps. A single pale glimmer rests just off the track at x=1.05, z=22. It is scenery: no interaction, reward, inhabitants, or second depth. The lesson is mood from plain display data, not a new lighting system.
 
 **Workshop import — authored greetings.** Opt in through the Presentation card to open the scene, the stranger conversation, five village greetings, and the law in the existing editors. The importer reads the same authored conversation slots as play. Minds remain inline in the scene; unchanged imports reuse the original revisions, and re-import refuses edits.
+
+### Village slice 3 — The last three villagers
+
+Nell tends the road, Bram watches just inside the gate, and Pip asks about the crossing at the edge of the square. Each uses the existing stationary wait mind and proximity greeting, bringing the scene to eight villagers and the stranger. Their coats reuse the existing two-piece figure shape; no props, patrols, or quests were added. Makers can inspect how a station and greeting are paired without changing any systems.
