@@ -51,7 +51,9 @@ export function openSceneStore(path=fileURLToPath(new URL('../canon/scenes.sqlit
   list(){ready();return db.prepare('SELECT * FROM editor_scene ORDER BY id').all().map(result);},
   get(id){return result(row(id));},
   /** Null id creates; revision comparison refuses silent multi-admin clobbers. */
-  save({id=null,revision=0,scene}={}){
+  save({id=null,revision=0,scene}={},createId){
+   // Only trusted server callers may reserve a stable import identity.
+   if(createId!==undefined&&(id!==null||revision!==0||typeof createId!=='string'||!/^example-[a-z0-9][a-z0-9-]{0,47}$/.test(createId)))throw new TypeError('Invalid example scene identity');
    ready();const valid=validateScene(scene),prior=id===null?null:result(row(id));
    // New references must match a current library revision. Existing pins survive
    // library updates/deletion, but cannot be relabeled around a different recipe.
@@ -61,7 +63,7 @@ export function openSceneStore(path=fileURLToPath(new URL('../canon/scenes.sqlit
    }
    const data=JSON.stringify(valid);
    if(!Number.isSafeInteger(revision)||revision<0)throw new TypeError('Invalid revision');
-   if(id===null){id=randomUUID();db.prepare('INSERT INTO editor_scene VALUES (?,1,?)').run(id,data);}
+   if(id===null){id=createId??randomUUID();if(!db.prepare('INSERT INTO editor_scene VALUES (?,1,?) ON CONFLICT(id) DO NOTHING').run(id,data).changes)throw new RangeError('Scene identity already exists');}
    else{if(typeof id!=='string')throw new TypeError('Invalid scene id');const r=db.prepare('UPDATE editor_scene SET definition=?,revision=revision+1 WHERE id=? AND revision=?').run(data,id,revision);if(!r.changes)throw new RangeError('Scene changed or was deleted; reopen before saving');}
    return result(row(id));
   },
