@@ -15,6 +15,12 @@ export const project = {
       ]
     }
   },
+  // Additional proximity bindings use the same tree shape as the road conversation.
+  "ambientPulse": { "entity": "great-flame", "piece": "outer", "scales": [1, 0.97, 0.92, 0.96, 1, 0.98] },
+  "dialogues": [
+    {"entity":"mara","range":1.5,"tree":{"key":"mara-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Mara","lines":["My gran said the first hearth was just a ring of stones. We have kept it lit ever since.","It has been dipping lately. I stay a little longer when it does."],"terminal":true}]}},
+    {"entity":"oren","range":1.5,"tree":{"key":"oren-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Oren","lines":["Were you one of the two on the road? I was setting out a bench when I saw you.","There is room by the hearth for both of you."],"terminal":true}]}}
+  ],
   "law": {
     "id": "light-and-memory",
     "statement": "Light takes the past; the dark keeps it.",
@@ -31,6 +37,9 @@ export const scene = {
   speed: 2.8,
   recipes: {
     figure: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#685a77","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
+    mara: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#8d5348","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
+    oren: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#587064","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
+    bench: {"pieces":[{"id":"seat","geometry":"box","args":[1.6,0.18,0.52],"position":[0,0.48,0],"color":"#a1886f","scale":[1,1,1],"rotation":[0,0,0]},{"id":"leg-0","geometry":"box","args":[0.22,0.47,0.4],"position":[-0.56,0.235,0],"color":"#766355","scale":[1,1,1],"rotation":[0,0,0]},{"id":"leg-1","geometry":"box","args":[0.22,0.47,0.4],"position":[0.56,0.235,0],"color":"#766355","scale":[1,1,1],"rotation":[0,0,0]}]},
     ground: {"pieces":[{"id":"earth","geometry":"box","args":[34,0.2,40],"position":[0,-0.25,0],"color":"#393b35","scale":[1,1,1],"rotation":[0,0,0]}]},
     road: {"pieces":[{"id":"gravel","geometry":"box","args":[4,0.15,11],"position":[0,-0.1,0],"color":"#90755f","scale":[1,1,1],"rotation":[0,0,0]}]},
     square: {"pieces":[{"id":"paving","geometry":"box","args":[10,0.15,8],"position":[0,-0.1,0],"color":"#998370","scale":[1,1,1],"rotation":[0,0,0]}]},
@@ -44,13 +53,19 @@ export const scene = {
   healthPool: "vital",
   attacks: {"touch":{"damage":1,"range":1,"cooldown":1000}},
   behaviors: {
+    "mara-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
+    "oren-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
     "gate-wait": {
       "graph": {"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},
       "profile": {"radius":0,"targetKinds":[],"poolKey":"vital"}
     }
   },
   entities: [
+    // Keep the gate centerline clear; each station is within the paved square.
+    {"id":"mara","name":"Mara","appearance":"mara","position":{"x":-1.7,"y":0,"z":-5.8},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"mara-station","poolKeys":["vital"]},
+    {"id":"oren","name":"Oren","appearance":"oren","position":{"x":2.6,"y":0,"z":-8.2},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"oren-station","poolKeys":["vital"]},
     {"id":"stranger","name":"the stranger","appearance":"figure","position":{"x":1.5,"y":0,"z":-0.5},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"gate-wait","poolKeys":["vital"]},
+    {"id":"west-bench","name":"West bench","appearance":"bench","position":{"x":-3.7,"y":0,"z":-7},"rotation":{"x":0,"y":1.57,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"ground","name":"ground","appearance":"ground","position":{"x":0,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"dusk-road","name":"dusk-road","appearance":"road","position":{"x":0,"y":0,"z":1},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"village-gate","name":"village-gate","appearance":"gate","position":{"x":0,"y":0,"z":-2},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},

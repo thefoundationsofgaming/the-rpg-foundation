@@ -25,20 +25,24 @@ export async function mountSceneExample(project, input) {
   const clear = () => { keys.clear(); previous = null; elapsed = 0; };
   try {
     const scene = validateScene(input);
-    const talk = project.dialogue ? createSceneDialogue(scene, project.dialogue) : null;
+    // Keep one conversation open at a time; bindings stay in authored project data.
+    const talks = [project.dialogue, ...(project.dialogues ?? [])].filter(Boolean)
+      .map(binding => createSceneDialogue(scene, binding));
+    const nearby = snapshot => talks.find(candidate => candidate.nearby(world, snapshot));
+    let talk;
     const panel = document.createElement('section');
     const prompt = document.createElement('button');
     const speech = document.createElement('div');
     let talking = false;
-    if (talk) {
+    if (talks.length) {
       panel.setAttribute('aria-label', 'Conversation');
       speech.setAttribute('aria-live', 'polite');
       prompt.type = 'button';
-      prompt.textContent = 'Talk to ' + talk.name;
       prompt.hidden = true;
       prompt.onclick = () => {
         if (!world || talking) return;
-        const node = talk.begin(world, world.snapshot());
+        talk = nearby(world.snapshot());
+        const node = talk?.begin(world, world.snapshot());
         if (node) {
           talking = true;
           clear();
@@ -53,7 +57,15 @@ export async function mountSceneExample(project, input) {
       talk?.end();
       talking = false;
       speech.replaceChildren();
-      prompt.hidden = !world || !talk?.nearby(world, world.snapshot());
+      talk = undefined;
+      if (world) updatePrompt(world.snapshot());
+      else prompt.hidden = true;
+    }
+    /** Refresh the single prompt from the current world position. */
+    function updatePrompt(snapshot) {
+      const candidate = !talking && nearby(snapshot);
+      prompt.hidden = !candidate;
+      if (candidate) prompt.textContent = 'Talk to ' + candidate.name;
     }
     function present(node) {
       speech.replaceChildren();
@@ -87,17 +99,30 @@ export async function mountSceneExample(project, input) {
     select.disabled = travelers.length < 2;
     enter.disabled = !travelers.length;
     status.textContent = travelers.length ? 'Choose a saved traveler. Nothing is saved here.' : 'No saved traveler yet. Create one in the traveler creator, then return.';
+    let pulseTick = 0;
+    /** Copy renderer inputs for an optional scale cycle; never mutate recipes. */
+    function withAmbientPulse(snapshot) {
+      const pulse = project.ambientPulse;
+      if (!pulse?.scales?.length) return snapshot;
+      const target = world.authored.get(pulse.entity);
+      const factor = pulse.scales[Math.floor(pulseTick++ / 3) % pulse.scales.length];
+      return { ...snapshot, entities: snapshot.entities.map(entity => entity.identity !== target ? entity : {
+        ...entity, appearance: { ...entity.appearance, pieces: entity.appearance.pieces.map(piece =>
+          piece.id !== pulse.piece ? piece : { ...piece, scale: [piece.scale[0], piece.scale[1] * factor, piece.scale[2]] }) }
+      }) };
+    }
     const paint = snapshot => {
       const player = snapshot.entities.find(entity => entity.identity === world.player);
       canvas.dataset.position = JSON.stringify(player.position);
-      view.render(snapshot, world.player);
-      if (talk) prompt.hidden = talking || !talk.nearby(world, snapshot);
+      view.render(withAmbientPulse(snapshot), world.player);
+      updatePrompt(snapshot);
     };
     enter.onclick = () => {
       try {
         const traveler = travelers.find(candidate => candidate.id === select.value);
         if (!traveler) return;
         world = createSceneWorld(scene, traveler, canon);
+        pulseTick = 0;
         dismiss();
         clear();
         paint(world.snapshot());

@@ -25,7 +25,7 @@ test('First Light example: authored road, gate and flame validate and a saved tr
   assert.ok(landmarks['dusk-road']);
   assert.ok(scene.spawn.z > landmarks['village-gate'].position.z);
   assert.ok(landmarks['village-gate'].position.z > landmarks['great-flame'].position.z);
-  assert.ok(scene.entities.filter(entity => entity.id !== project.dialogue.entity).every(entity => entity.behavior === null));
+  assert.ok(scene.entities.filter(entity => ![project.dialogue, ...project.dialogues].some(binding => binding.entity === entity.id)).every(entity => entity.behavior === null));
   let raw;
   const storage = { getItem: () => raw ?? null, setItem: (_key, value) => { raw = value; } };
   createCharacters({ canon, storage }).create('Aster', 'human', 'warrior');
@@ -87,3 +87,44 @@ test('First Light: dialogue data rejects a missing speaker binding and dangling 
   binding.tree.nodes[0].choices[0].next = 'missing';
   assert.throws(() => createSceneDialogue(scene, binding), /Dangling dialogue node/);
 });
+
+// Fixed-step walking makes the route independent of the browser frame rate.
+test('First Light village: the centerline leads through the gate to the square and hearth', () => {
+  const world = openingWorld();
+  for (const id of ['village-gate', 'village-square', 'great-flame', 'mara', 'oren']) {
+    assert.ok(world.snapshot().entities.some(entity => entity.identity === world.authored.get(id)), id);
+  }
+  walkUntil(world, 'w', at => at.z <= -6);
+  const at = travelerPosition(world);
+  assert.ok(at.z < -3 && at.z > -11);
+});
+
+/** Read the latest authoritative traveler position for route assertions. */
+function travelerPosition(world) {
+  return world.snapshot().entities.find(entity => entity.identity === world.player).position;
+}
+
+/** Walk in a single direction without relying on a particular tick stride. */
+function walkUntil(world, key, arrived) {
+  for (let i = 0; i < 100 && !arrived(travelerPosition(world)); i++) world.step(new Set([key]));
+  assert.ok(arrived(travelerPosition(world)), 'traveler reached the expected coordinate');
+}
+
+for (const [id, name, side] of [['mara', 'Mara', 'a'], ['oren', 'Oren', 'd']]) {
+  test('First Light village: ' + name + ' assembles a mind and opens a greeting', () => {
+    const world = openingWorld();
+    const binding = project.dialogues.find(candidate => candidate.entity === id);
+    const talk = createSceneDialogue(scene, binding);
+    const authored = scene.entities.find(entity => entity.id === id);
+    const npc = world.step(new Set()).entities.find(entity => entity.identity === world.authored.get(id));
+    assert.ok(npc.mind);
+    assert.deepEqual(npc.position, authored.position);
+    assert.equal(talk.begin(world, world.snapshot()), null);
+    walkUntil(world, 'w', at => at.z <= authored.position.z);
+    walkUntil(world, side, at => Math.abs(at.x - authored.position.x) < 0.35);
+    const node = talk.begin(world, world.snapshot());
+    assert.equal(node?.speaker, name);
+    assert.equal(node.lines.length, 2);
+    assert.equal(node.terminal, true);
+  });
+}

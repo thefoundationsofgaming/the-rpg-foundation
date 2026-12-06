@@ -35,3 +35,7 @@ The opening road now has a waiting NPC near the gate and a short conversation ab
 The server can explicitly import a selected example into the existing public stores. The scene keeps its editable inline mind, and the dialogue and law are living definition rows. Repeating unchanged data reuses the original records; the import never overwrites edits. Nothing imports on startup or play. The admin import control and wiring are still slice 3b.
 
 - Slice 3b: In the signed-in admin panel, Presentation → Import an example project lists First Light by its authored title. Selecting and confirming imports the scene with its inline mind and the dialogue and law definitions into the existing editors. Unchanged records are reused; conflicts identify the edited record and do not overwrite it. Opening or playing the example does not import it.
+
+### Village slice 1 — The square
+
+The open arch leads straight into the square on the same ground; there is no scene transition. The hearth flickers silently. Mara keeps watch by the hearth, and Oren welcomes the two arrivals. Their stationary minds and first greetings are authored data. Presentation imports the scene and its inline minds; it still imports only the original conversation and law as separate definitions. No quests or interiors yet.
