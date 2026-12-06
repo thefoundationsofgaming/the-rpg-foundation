@@ -10,7 +10,7 @@ import { canonData } from '../src/storage/canon.js';
  * already-open public stores; this module discovers no projects, opens no
  * database and registers no route. Never pass private records into this API.
  *
- * @param {{id:string, dialogue?:object, law?:object}} project Authored metadata;
+ * @param {{id:string, dialogue?:object, dialogues?:object[], law?:object}} project Authored metadata;
  *   id is a stable lowercase slug, unique across examples.
  * @param {object} scene Authored scene. Its inline minds stay editable there.
  * @param {{scenes: ReturnType<import('./scene-store.js').openSceneStore>,
@@ -25,7 +25,16 @@ export function importExampleProject(project, scene, { scenes, definitions }, ex
   const sceneId = 'example-' + project.id;
   const valid = validateScene(scene);
   const authored = [...extra];
-  if (project.dialogue !== undefined) authored.push({ kind: 'dialogue-example', id: project.dialogue?.tree?.key, data: project.dialogue });
+  // Keep the original slot and discover additional conversations from the
+  // authored list used by play. Both go through the same identity preflight.
+  if (project.dialogues !== undefined && !Array.isArray(project.dialogues)) {
+    throw new TypeError('Invalid example dialogues: expected an array');
+  }
+  const conversations = project.dialogue === undefined ? [] : [project.dialogue];
+  for (const conversation of project.dialogues ?? []) conversations.push(conversation);
+  for (const data of conversations) {
+    authored.push({ kind: 'dialogue-example', id: data?.tree?.key, data });
+  }
   if (project.law !== undefined) authored.push({ kind: 'law-example', id: project.law?.id, data: project.law });
 
   // Length marks the project boundary even when either slug contains hyphens.
