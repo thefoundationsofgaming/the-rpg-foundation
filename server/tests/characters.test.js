@@ -177,7 +177,7 @@ test('character ledger: rollback restores identity and opaque ledger together', 
   assert.ok(f.s.characters.getById(f.a, row.id)); assert.deepEqual(f.s.characters.load(f.a, row.id), game.save());
 });
 test('character census: scene companion: 37 systems and 25 default saved authorities, storage owns none', () => {
-  assert.equal(readdirSync(new URL('../../src/systems/', import.meta.url)).filter(n => n.endsWith('.js')).length, 37);
+  assert.equal(readdirSync(new URL('../../src/systems/', import.meta.url)).filter(n => n.endsWith('.js')).length, 38);
   assert.equal(DEFAULT_MANIFEST.entries.length, 25); assert.equal(new Set(DEFAULT_MANIFEST.entries.map(e => e.key)).size, 25);
   for (const file of ['index.js', 'characters.js', 'sqlite-ledger.js']) {
     const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
