@@ -25,3 +25,7 @@ This file records the design only. It does not register a project, load a scene,
 ### Batch 1 — Opening scaffold
 
 The standalone example loads an existing saved traveler into a dusk road, gate and square. The law is readable project data, not a runtime rule. Stranger, dialogue and editor import are not implemented.
+
+### Batch 2 — The stranger
+
+The opening road now has a waiting NPC near the gate and a short conversation about the crossing and the memories the light took. Mind and dialogue are authored data; editor import is not implemented.
