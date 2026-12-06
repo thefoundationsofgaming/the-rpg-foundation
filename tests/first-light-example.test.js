@@ -180,9 +180,9 @@ test('First Light woods: continuous ground, narrowing track and trees assemble',
   assert.ok(road.args[0] > shoulder.args[0] && shoulder.args[0] > track.args[0]);
   assert.ok(earth.position[2] + earth.args[2] / 2 >= track.position[2] + track.args[2] / 2);
   assert.ok(placedAt(world, 'woodland-path'));
-  const trees = scene.entities.filter(entity => entity.appearance === 'tree');
+  const trees = scene.entities.filter(entity => entity.appearance === 'woodland-tree');
   assert.equal(trees.length, 6);
-  assert.deepEqual(scene.recipes.tree.pieces.map(piece => piece.id), ['trunk', 'canopy', 'crown']);
+  assert.deepEqual(scene.recipes['woodland-tree'].pieces.map(piece => piece.id), ['trunk', 'canopy', 'crown']);
   for (const tree of trees) assert.deepEqual(placedAt(world, tree.id).position, tree.position);
   walkUntil(world, 's', at => at.z >= 25);
 });

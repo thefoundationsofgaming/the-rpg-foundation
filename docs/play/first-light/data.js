@@ -41,7 +41,7 @@ export const scene = {
   recipes: {
     // Static pieces use the same recipes as the opening road and rooms.
     "path": {"pieces":[{"id":"shoulder","geometry":"box","args":[2.7,0.15,3],"position":[0,-0.1,8],"color":"#766958","scale":[1,1,1],"rotation":[0,0,0]},{"id":"track","geometry":"box","args":[1.55,0.15,17],"position":[0,-0.1,18],"color":"#605d56","scale":[1,1,1],"rotation":[0,0,0]}]},
-    "tree": {"pieces":[{"id":"trunk","geometry":"box","args":[0.34,1.85,0.34],"position":[0,0.78,0],"color":"#515053","scale":[1,1,1],"rotation":[0,0,0]},{"id":"canopy","geometry":"box","args":[2.05,1.65,1.85],"position":[0,2.17,0],"color":"#33474a","scale":[1,1,1],"rotation":[0,0,0]},{"id":"crown","geometry":"box","args":[1.4,0.7,1.25],"position":[0,3.1,0],"color":"#394e51","scale":[1,1,1],"rotation":[0,0,0]}]},
+    "woodland-tree": {"pieces":[{"id":"trunk","geometry":"box","args":[0.34,1.85,0.34],"position":[0,0.78,0],"color":"#515053","scale":[1,1,1],"rotation":[0,0,0]},{"id":"canopy","geometry":"box","args":[2.05,1.65,1.85],"position":[0,2.17,0],"color":"#33474a","scale":[1,1,1],"rotation":[0,0,0]},{"id":"crown","geometry":"box","args":[1.4,0.7,1.25],"position":[0,3.1,0],"color":"#394e51","scale":[1,1,1],"rotation":[0,0,0]}]},
     "kept-glimmer": {"pieces":[{"id":"glimmer","geometry":"box","args":[0.2,0.18,0.19],"position":[0,0.12,0],"color":"#b7d9e4","scale":[1,1,1],"rotation":[0,0,0]}]},
     figure: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#685a77","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
     mara: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#8d5348","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
@@ -86,12 +86,12 @@ export const scene = {
   entities: [
     // Leave the centerline open; the single glimmer sits just off the track.
     {"id":"woodland-path","name":"woodland-path","appearance":"path","position":{"x":0,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"tree-west-near","name":"tree-west-near","appearance":"tree","position":{"x":-3.5,"y":0,"z":10},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"tree-east-near","name":"tree-east-near","appearance":"tree","position":{"x":3.9,"y":0,"z":12},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"tree-west-mid","name":"tree-west-mid","appearance":"tree","position":{"x":-2.6,"y":0,"z":16},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"tree-east-mid","name":"tree-east-mid","appearance":"tree","position":{"x":3.1,"y":0,"z":18},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"tree-west-far","name":"tree-west-far","appearance":"tree","position":{"x":-4,"y":0,"z":23},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"tree-east-far","name":"tree-east-far","appearance":"tree","position":{"x":2.7,"y":0,"z":24},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"tree-west-near","name":"tree-west-near","appearance":"woodland-tree","position":{"x":-3.5,"y":0,"z":10},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"tree-east-near","name":"tree-east-near","appearance":"woodland-tree","position":{"x":3.9,"y":0,"z":12},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"tree-west-mid","name":"tree-west-mid","appearance":"woodland-tree","position":{"x":-2.6,"y":0,"z":16},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"tree-east-mid","name":"tree-east-mid","appearance":"woodland-tree","position":{"x":3.1,"y":0,"z":18},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"tree-west-far","name":"tree-west-far","appearance":"woodland-tree","position":{"x":-4,"y":0,"z":23},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"tree-east-far","name":"tree-east-far","appearance":"woodland-tree","position":{"x":2.7,"y":0,"z":24},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"kept-glimmer","name":"kept-glimmer","appearance":"kept-glimmer","position":{"x":1.05,"y":0,"z":22},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     // Keep the gate centerline clear and the existing outdoor stations on the square.
     {"id":"mara","name":"Mara","appearance":"mara","position":{"x":-1.7,"y":0,"z":-5.8},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"mara-station","poolKeys":["vital"]},
