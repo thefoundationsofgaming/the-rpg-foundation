@@ -55,3 +55,9 @@ The road narrows to a track on the same extended ground, with sparse trees on ei
 Nell tends the road, Bram watches just inside the gate, and Pip asks about the crossing at the edge of the square. Each uses the existing stationary wait mind and proximity greeting, bringing the scene to eight villagers and the stranger. Their coats reuse the existing two-piece figure shape; no props, patrols, or quests were added. Makers can inspect how a station and greeting are paired without changing any systems.
 
 The three stations share existing coat recipes as well as the silhouette. This keeps the serialized scene within the existing authoring size limit; each station still has its own mind and greeting.
+
+### Woods slice 2 — The still edge
+
+The same earth box now reaches z=38. A narrow trace leaves the old track, one more tree reuses the woodland recipe, and two tilted glimmers suggest the direction of the draw without offering a prompt or reward. Two reversible display steps at z=27 and z=34 leave the far end dim, not black.
+
+First Light opts into the existing ground-footprint policy with its unrotated earth box. The ground ends without a wall; the traveler can stop at its edge and turn back. Makers can inspect the project opt-in, trace, glimmer placements and display thresholds in the same example data. No inhabitants or story mechanics were added.

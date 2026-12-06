@@ -52,7 +52,7 @@ function openingWorld() {
   const storage = { getItem: () => raw ?? null, setItem: (_key, value) => { raw = value; } };
   createCharacters({ canon, storage }).create('Aster', 'human', 'warrior');
   const [traveler] = loadTravelers(canon, { getItem: storage.getItem });
-  return createSceneWorld(scene, traveler, canon);
+  return createSceneWorld(scene, traveler, canon, project);
 }
 
 test('First Light: the stranger mind assembles and waits near the gate', () => {
@@ -181,7 +181,7 @@ test('First Light woods: continuous ground, narrowing track and trees assemble',
   assert.ok(earth.position[2] + earth.args[2] / 2 >= track.position[2] + track.args[2] / 2);
   assert.ok(placedAt(world, 'woodland-path'));
   const trees = scene.entities.filter(entity => entity.appearance === 'woodland-tree');
-  assert.equal(trees.length, 6);
+  assert.equal(trees.length, 7);
   assert.deepEqual(scene.recipes['woodland-tree'].pieces.map(piece => piece.id), ['trunk', 'canopy', 'crown']);
   for (const tree of trees) assert.deepEqual(placedAt(world, tree.id).position, tree.position);
   // Allow separate command and transit ticks across the full continuous route.
@@ -201,11 +201,11 @@ test('First Light woods: authored display steps apply at depth and reverse', () 
   assert.equal(depthFilter(travelerPosition(world).z), 'none');
 });
 
-test('First Light woods: a single passive glimmer assembles beside the track', () => {
+test('First Light woods: the original passive glimmer remains beside the track', () => {
   const world = openingWorld();
   const glimmers = scene.entities.filter(entity => entity.appearance === 'kept-glimmer');
-  assert.equal(glimmers.length, 1);
-  const [glimmer] = glimmers;
+  assert.equal(glimmers.length, 3);
+  const glimmer = glimmers.find(entity => entity.id === "kept-glimmer");
   assert.deepEqual(placedAt(world, glimmer.id).position, { x: 1.05, y: 0, z: 22 });
   assert.equal(glimmer.behavior, null);
   assert.deepEqual(glimmer.poolKeys, []);
@@ -248,3 +248,44 @@ for (const [id, speaker, side, x, z] of [["nell","Nell","a",-2,0.4],["bram","Bra
     assert.deepEqual(placedAt(world, id).position, { x, y: 0, z });
   });
 }
+
+/** Exercise the same project-scoped movement policy passed by the live example. */
+test('First Light second depth: ground footprint stops outward travel and permits return', () => {
+  assert.equal(project.constrainToGround, true);
+  assert.deepEqual(project.groundEntityIds, ['ground']);
+  const ground = scene.entities.find(entity => entity.id === 'ground');
+  assert.deepEqual(ground.rotation, { x: 0, y: 0, z: 0 });
+  const [earth] = scene.recipes[ground.appearance].pieces;
+  assert.equal(earth.geometry, 'box');
+  assert.deepEqual(earth.rotation, [0, 0, 0]);
+  const edge = ground.position.z + earth.position[2] + earth.args[2] / 2;
+  assert.equal(edge, 38);
+  const world = openingWorld();
+  // Command and transit may take separate ticks. Keep pushing after arrival.
+  for (let i = 0; i < 300; i++) world.step(new Set(['s']));
+  assert.ok(Math.abs(travelerPosition(world).z - edge) < 1e-8);
+  const stopped = travelerPosition(world);
+  for (let i = 0; i < 24; i++) world.step(new Set(['s']));
+  assert.deepEqual(travelerPosition(world), stopped);
+  walkUntil(world, 'w', at => at.z < 34);
+});
+
+test('First Light second depth: exact display thresholds reverse, passive glimmers assemble, and scene fits', () => {
+  const world = openingWorld();
+  for (const [z, before, after] of [[27, 0.78, 0.59], [34, 0.59, 0.36]]) {
+    assert.ok(depthFilter(z - 0.001).endsWith('brightness(' + before + ')'));
+    assert.ok(depthFilter(z).endsWith('brightness(' + after + ')'));
+    walkUntil(world, 's', at => at.z >= z);
+    walkUntil(world, 'w', at => at.z < z);
+    assert.ok(depthFilter(travelerPosition(world).z).endsWith('brightness(' + before + ')'));
+  }
+  for (const [id, x, z] of [['glimmer-2', 0.8, 31], ['glimmer-3', 0.64, 33]]) {
+    const authored = scene.entities.find(entity => entity.id === id);
+    assert.deepEqual(placedAt(world, id).position, { x, y: 0, z });
+    assert.ok(authored.rotation.x > 0);
+    assert.equal(authored.behavior, null);
+    assert.deepEqual(authored.poolKeys, []);
+    assert.ok(![project.dialogue, ...project.dialogues].some(binding => binding.entity === id));
+  }
+  assert.ok(JSON.stringify(scene).length <= 14_000);
+});

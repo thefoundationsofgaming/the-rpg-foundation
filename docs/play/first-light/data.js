@@ -1,5 +1,7 @@
 /** Editable project metadata and authored scene. */
 export const project = {
+  constrainToGround: true,
+  groundEntityIds: ["ground"],
   "id": "first-light",
   "title": "First Light",
   "intro": "The woods fall behind. Ahead, past the village gate, a warm flame keeps watch over the square.",
@@ -43,14 +45,14 @@ export const scene = {
   speed: 2.8,
   recipes: {
     // Static pieces use the same recipes as the opening road and rooms.
-    "path": {"pieces":[{"id":"shoulder","geometry":"box","args":[2.7,0.15,3],"position":[0,-0.1,8],"color":"#766958","scale":[1,1,1],"rotation":[0,0,0]},{"id":"track","geometry":"box","args":[1.55,0.15,17],"position":[0,-0.1,18],"color":"#605d56","scale":[1,1,1],"rotation":[0,0,0]}]},
+    "path": {"pieces":[{"id":"shoulder","geometry":"box","args":[2.7,0.15,3],"position":[0,-0.1,8],"color":"#766958","scale":[1,1,1],"rotation":[0,0,0]},{"id":"track","geometry":"box","args":[1.55,0.15,17],"position":[0,-0.1,18],"color":"#605d56","scale":[1,1,1],"rotation":[0,0,0]},{"id":"trace","geometry":"box","args":[0.38,0.15,6],"position":[0,-0.1,29.5],"color":"#484942","scale":[1,1,1],"rotation":[0,0,0]}]},
     "woodland-tree": {"pieces":[{"id":"trunk","geometry":"box","args":[0.34,1.85,0.34],"position":[0,0.78,0],"color":"#515053","scale":[1,1,1],"rotation":[0,0,0]},{"id":"canopy","geometry":"box","args":[2.05,1.65,1.85],"position":[0,2.17,0],"color":"#33474a","scale":[1,1,1],"rotation":[0,0,0]},{"id":"crown","geometry":"box","args":[1.4,0.7,1.25],"position":[0,3.1,0],"color":"#394e51","scale":[1,1,1],"rotation":[0,0,0]}]},
     "kept-glimmer": {"pieces":[{"id":"glimmer","geometry":"box","args":[0.2,0.18,0.19],"position":[0,0.12,0],"color":"#b7d9e4","scale":[1,1,1],"rotation":[0,0,0]}]},
     figure: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#685a77","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
     mara: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#8d5348","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
     oren: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#587064","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
     bench: {"pieces":[{"id":"seat","geometry":"box","args":[1.6,0.18,0.52],"position":[0,0.48,0],"color":"#a1886f","scale":[1,1,1],"rotation":[0,0,0]},{"id":"leg-0","geometry":"box","args":[0.22,0.47,0.4],"position":[-0.56,0.235,0],"color":"#766355","scale":[1,1,1],"rotation":[0,0,0]},{"id":"leg-1","geometry":"box","args":[0.22,0.47,0.4],"position":[0.56,0.235,0],"color":"#766355","scale":[1,1,1],"rotation":[0,0,0]}]},
-    ground: {"pieces":[{"id":"earth","geometry":"box","args":[34,0.2,48],"position":[0,-0.25,4],"color":"#393b35","scale":[1,1,1],"rotation":[0,0,0]}]},
+    ground: {"pieces":[{"id":"earth","geometry":"box","args":[34,0.2,58],"position":[0,-0.25,9],"color":"#393b35","scale":[1,1,1],"rotation":[0,0,0]}]},
     road: {"pieces":[{"id":"gravel","geometry":"box","args":[4,0.15,11],"position":[0,-0.1,0],"color":"#90755f","scale":[1,1,1],"rotation":[0,0,0]}]},
     square: {"pieces":[{"id":"paving","geometry":"box","args":[10,0.15,8],"position":[0,-0.1,0],"color":"#998370","scale":[1,1,1],"rotation":[0,0,0]}]},
     gate: {"pieces":[{"id":"pier-left","geometry":"box","args":[1,3.2,1.1],"position":[-2.4,1.6,0],"color":"#9e8974","scale":[1,1,1],"rotation":[0,0,0]},{"id":"pier-right","geometry":"box","args":[1,3.2,1.1],"position":[2.4,1.6,0],"color":"#9e8974","scale":[1,1,1],"rotation":[0,0,0]},{"id":"lintel","geometry":"box","args":[5.8,0.65,1.1],"position":[0,3.45,0],"color":"#b79a78","scale":[1,1,1],"rotation":[0,0,0]}]},
@@ -90,7 +92,10 @@ export const scene = {
     }
   },
   entities: [
-    // Leave the centerline open; the single glimmer sits just off the track.
+    // Reuse the same scenery recipes; the trace ends before the ground does.
+    {"id":"tree-deep","name":"tree-deep","appearance":"woodland-tree","position":{"x":-3.1,"y":0,"z":30},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"glimmer-2","name":"glimmer-2","appearance":"kept-glimmer","position":{"x":0.8,"y":0,"z":31},"rotation":{"x":0.18,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"glimmer-3","name":"glimmer-3","appearance":"kept-glimmer","position":{"x":0.64,"y":0,"z":33},"rotation":{"x":0.26,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"woodland-path","name":"woodland-path","appearance":"path","position":{"x":0,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"tree-west-near","name":"tree-west-near","appearance":"woodland-tree","position":{"x":-3.5,"y":0,"z":10},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"tree-east-near","name":"tree-east-near","appearance":"woodland-tree","position":{"x":3.9,"y":0,"z":12},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
@@ -135,4 +140,6 @@ export const lightSteps = [
   { fromZ: 7, brightness: 0.94, blue: 0.08 },
   { fromZ: 13, brightness: 0.86, blue: 0.16 },
   { fromZ: 19, brightness: 0.78, blue: 0.24 },
+  { fromZ: 27, brightness: 0.59, blue: 0.36 },
+  { fromZ: 34, brightness: 0.36, blue: 0.5 },
 ];
