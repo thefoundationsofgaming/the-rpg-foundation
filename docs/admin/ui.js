@@ -152,6 +152,37 @@ async function openScene(screen){
   screen.replaceChildren(el('h2','Scene editor'),el('p','Scene editor unavailable: '+error.message+'. Check the API and canonOrigin configuration; no defaults were substituted.','boundary'),button('Retry scene editor',()=>openScene(screen)));
  }
 }
+/** Add the opt-in importer to Presentation without changing either editor.
+ * @param {HTMLElement} screen Existing Presentation screen.
+ * @param {Function} client Existing authenticated JSON client.
+ */
+function mountExampleImport(screen, client) {
+ const card=el('article',undefined,'canon-card');
+ const label=el('label','Example project '), selectProject=el('select');
+ const status=el('p','Loading example projects…');status.setAttribute('role','status');
+ const option=(title,id)=>{const item=el('option',title);item.value=id;selectProject.append(item);};
+ option('Choose a project','');label.append(selectProject);
+ const run=button('Import example project',async()=>{
+  const id=selectProject.value;
+  if(!id||client!==api||!card.isConnected)return;
+  const title=selectProject.selectedOptions[0].textContent;
+  if(!window.confirm('Import '+title+' into the Scene and Canon editors? Existing edits will not be overwritten.'))return;
+  run.disabled=true;selectProject.disabled=true;status.textContent='Importing '+title+'…';
+  try {
+   const result=await client('/admin/example-projects','POST',{id,confirmed:true});
+   status.textContent='Ready in Scene editor: '+result.scene+' (including its inline mind). Ready in Canon: '+result.definitions.map(row=>row.kind+' / '+row.id).join(', ')+'. Unchanged records are reused.';
+  } catch(error) {status.textContent='Import did not complete: '+error.message;}
+  finally {selectProject.disabled=false;run.disabled=!selectProject.value;}
+ });
+ run.disabled=true;selectProject.addEventListener('change',()=>{run.disabled=!selectProject.value;});
+ card.append(el('h3','Import an example project'),el('p','Make the project’s scene, inline mind, dialogue, law and definitions editable in the existing Scene and Canon editors. Nothing is imported until you confirm.'),label,run,status);
+ screen.append(card);
+ // Listing projects is read-only. A stale session cannot submit a selection.
+ client('/admin/example-projects').then(({projects})=>{
+  for(const project of projects)option(project.title,project.id);
+  status.textContent=projects.length?'Choose a project to import.':'No example projects are available.';
+ }).catch(error=>{status.textContent='Example projects unavailable: '+error.message;});
+}
 function renderAll() {
  for(const tab of TABS){if(tab.id==='review')continue;const screen=screens.get(tab.id);if(!api&&tab.id!=='settings'){screen.replaceChildren(el('h2',tab.title));connectionHelp(screen);continue;}if(areaEditors.has(tab.id))continue;if(tab.id==='canon'){if(api&&!canonEditor){screen.replaceChildren();canonEditor=mountCanonEditor(screen,api);}continue;}if(tab.id==='scenes'){if(api&&!sceneEditor)openScene(screen);continue;}screen.replaceChildren(el('div',tab.group.toUpperCase(),'eyebrow'),el('h2',tab.title),el('p',tab.kind?'Edit living definitions with explicit revision-safe saves. Optional legacy rehearsals below never save.':tab.description,'lede'));
   if(['sessions','server'].includes(tab.id)){areaEditors.set(tab.id,mountConfiguration(screen,api,tab.title));continue;}
@@ -184,6 +215,7 @@ function renderAll() {
    }[tab.id]??[];
    // Startup policy and private-world tooling have no live editor contract.
    const grid=el('div',undefined,'desk-grid');for(const [title,text] of plans){const card=el('article',undefined,'canon-card');card.append(el('h3',title),el('p',text),el('p','Not wired yet — no action is available. No settings are changed.'));grid.append(card);}screen.append(grid);
+   if(tab.id==='presentation')mountExampleImport(screen,api);
    if(snapshot?.policy&&['sessions','server'].includes(tab.id)){const card=el('article',undefined,'canon-card');card.append(el('h3','Current local API configuration — read only'),el('pre',JSON.stringify(snapshot.policy,null,2)));screen.append(card);}
    const source={names:'server/characters.js • docs/play/characters.js',sessions:'server/http.js',server:'server/index.js • server/sql/ • canon/',saves:'src/systems/savegame.js • server/sqlite-ledger.js',presentation:'docs/play/ • Background sound stays off.'}[tab.id];if(source)screen.append(el('code',source));
   }
