@@ -170,7 +170,15 @@ function mountExampleImport(screen, client) {
   run.disabled=true;selectProject.disabled=true;status.textContent='Importing '+title+'…';
   try {
    const result=await client('/admin/example-projects','POST',{id,confirmed:true});
-   status.textContent='Ready in Scene editor: '+result.scene+' (including its inline mind). Ready in Canon: '+result.definitions.map(row=>row.kind+' / '+row.id).join(', ')+'. Unchanged records are reused.';
+   // Group IDs by kind so each kind is named once, even for a long list.
+   const groups=new Map();
+   for(const {kind,id} of result.definitions){
+    if(!groups.has(kind))groups.set(kind,[]);
+    groups.get(kind).push(id);
+   }
+   const canon=[...groups].map(([kind,ids])=>kind+': '+ids.join(', ')).join('; ');
+   status.textContent='Ready in Scene editor: '+result.scene+' (including inline minds). '+
+    (canon?'Ready in Canon: '+canon+'.':'No Canon definitions in this project.')+' Unchanged records are reused.';
   } catch(error) {status.textContent='Import did not complete: '+error.message;}
   finally {selectProject.disabled=false;run.disabled=!selectProject.value;}
  });
