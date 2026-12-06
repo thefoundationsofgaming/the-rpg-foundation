@@ -145,7 +145,9 @@ for (const [roomId, npcId, speaker, side] of [["lantern-room","lina","Lina","a"]
     assert.ok(right.position[0] - right.args[0] / 2 > 0);
     assert.ok(pieces.lintel.position[1] - pieces.lintel.args[1] / 2 > 1.5);
     assert.ok(pieces.lamp.position[2] < left.position[2]);
-    assert.equal(placed(npcId).mind != null, true);
+    // The first tick publishes the mind in the scene snapshot.
+    world.step(new Set());
+    assert.ok(placed(npcId).mind);
     assert.deepEqual(placed(npcId).position, authored.position);
     const talk = createSceneDialogue(scene, project.dialogues.find(binding => binding.entity === npcId));
     // Cross the gate and line up with the gap before moving into the room.
