@@ -128,3 +128,34 @@ for (const [id, name, side] of [['mara', 'Mara', 'a'], ['oren', 'Oren', 'd']]) {
     assert.equal(node.terminal, true);
   });
 }
+
+/** Verify each doorway against the same scene and movement authority used in play. */
+for (const [roomId, npcId, speaker, side] of [["lantern-room","lina","Lina","a"],["bake-room","tess","Tess","d"],["telling-room","iven","Iven",null]]) {
+  test('First Light interiors: ' + roomId + ' assembles and opens ' + speaker + ' greeting', () => {
+    assert.deepEqual(validateScene(scene), scene);
+    const world = openingWorld();
+    const room = scene.entities.find(entity => entity.id === roomId);
+    const authored = scene.entities.find(entity => entity.id === npcId);
+    const placed = id => world.snapshot().entities.find(entity => entity.identity === world.authored.get(id));
+    assert.deepEqual(placed(roomId).position, room.position);
+    const pieces = Object.fromEntries(scene.recipes[room.appearance].pieces.map(piece => [piece.id, piece]));
+    for (const id of ['floor', 'back', 'left-wall', 'right-wall', 'left-jamb', 'right-jamb', 'lintel', 'lamp']) assert.ok(pieces[id], id);
+    const left = pieces['left-jamb'], right = pieces['right-jamb'];
+    assert.ok(left.position[0] + left.args[0] / 2 < 0);
+    assert.ok(right.position[0] - right.args[0] / 2 > 0);
+    assert.ok(pieces.lintel.position[1] - pieces.lintel.args[1] / 2 > 1.5);
+    assert.ok(pieces.lamp.position[2] < left.position[2]);
+    assert.equal(placed(npcId).mind != null, true);
+    assert.deepEqual(placed(npcId).position, authored.position);
+    const talk = createSceneDialogue(scene, project.dialogues.find(binding => binding.entity === npcId));
+    // Cross the gate and line up with the gap before moving into the room.
+    walkUntil(world, 'w', at => at.z <= -7);
+    if (side) walkUntil(world, side, at => Math.abs(at.x - room.position.x) < 0.3);
+    assert.equal(talk.begin(world, world.snapshot()), null);
+    walkUntil(world, 'w', at => at.z <= authored.position.z);
+    const node = talk.begin(world, world.snapshot());
+    assert.equal(node?.speaker, speaker);
+    assert.equal(node.lines.length, 2);
+    assert.equal(node.terminal, true);
+  });
+}

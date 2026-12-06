@@ -39,3 +39,7 @@ The server can explicitly import a selected example into the existing public sto
 ### Village slice 1 — The square
 
 The open arch leads straight into the square on the same ground; there is no scene transition. The hearth flickers silently. Mara keeps watch by the hearth, and Oren welcomes the two arrivals. Their stationary minds and first greetings are authored data. Presentation imports the scene and its inline minds; it still imports only the original conversation and law as separate definitions. No quests or interiors yet.
+
+### Village slice 2 — Three rooms off the square
+
+The lantern room, bake room, and telling room are cutaways on the same walkable ground: no transition or new collision rules. Gold lamp pieces mark the warm interiors without adding sound or a lighting system. Lina keeps the lanterns, Tess bakes, and Iven half-remembers the old telling. Each room teaches how separate wall pieces leave a doorway and how a stationary mind and proximity greeting attach to a placed figure. Greetings remain editable in the authored data; no importer changes or quests.

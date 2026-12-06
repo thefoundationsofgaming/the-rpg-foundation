@@ -19,7 +19,10 @@ export const project = {
   "ambientPulse": { "entity": "great-flame", "piece": "outer", "scales": [1, 0.97, 0.92, 0.96, 1, 0.98] },
   "dialogues": [
     {"entity":"mara","range":1.5,"tree":{"key":"mara-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Mara","lines":["My gran said the first hearth was just a ring of stones. We have kept it lit ever since.","It has been dipping lately. I stay a little longer when it does."],"terminal":true}]}},
-    {"entity":"oren","range":1.5,"tree":{"key":"oren-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Oren","lines":["Were you one of the two on the road? I was setting out a bench when I saw you.","There is room by the hearth for both of you."],"terminal":true}]}}
+    {"entity":"oren","range":1.5,"tree":{"key":"oren-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Oren","lines":["Were you one of the two on the road? I was setting out a bench when I saw you.","There is room by the hearth for both of you."],"terminal":true}]}},
+    {"entity":"lina","range":1.25,"tree":{"key":"lina-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Lina","lines":["I keep a wick ready for every lantern. The first ones were lit from the stones in the square.","The flame has been low lately. I hope it is only the wind."],"terminal":true}]}},
+    {"entity":"tess","range":1.25,"tree":{"key":"tess-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Tess","lines":["There is bread on the board. We have shared the first loaf since the village was new.","Were you one of the two who came out of the woods? There is enough for both."],"terminal":true}]}},
+    {"entity":"iven","range":1.25,"tree":{"key":"iven-greeting","entry":"welcome","nodes":[{"key":"welcome","speaker":"Iven","lines":["In the old telling, people came out of the woods even before we had a gate.","I used to know how that part went. Sit a while; it might come back."],"terminal":true}]}}
   ],
   "law": {
     "id": "light-and-memory",
@@ -46,7 +49,20 @@ export const scene = {
     gate: {"pieces":[{"id":"pier-left","geometry":"box","args":[1,3.2,1.1],"position":[-2.4,1.6,0],"color":"#9e8974","scale":[1,1,1],"rotation":[0,0,0]},{"id":"pier-right","geometry":"box","args":[1,3.2,1.1],"position":[2.4,1.6,0],"color":"#9e8974","scale":[1,1,1],"rotation":[0,0,0]},{"id":"lintel","geometry":"box","args":[5.8,0.65,1.1],"position":[0,3.45,0],"color":"#b79a78","scale":[1,1,1],"rotation":[0,0,0]}]},
     tree: {"pieces":[{"id":"trunk","geometry":"box","args":[0.35,2,0.35],"position":[0,1,0],"color":"#493b35","scale":[1,1,1],"rotation":[0,0,0]},{"id":"lower","geometry":"cone","args":[1.15,2.6,6],"position":[0,2.4,0],"color":"#364437","scale":[1,1,1],"rotation":[0,0,0]},{"id":"upper","geometry":"cone","args":[0.8,2.2,6],"position":[0,3.5,0],"color":"#41503f","scale":[1,1,1],"rotation":[0,0,0]}]},
     brazier: {"pieces":[{"id":"plinth","geometry":"box","args":[2,0.4,2],"position":[0,0.2,0],"color":"#bda085","scale":[1,1,1],"rotation":[0,0,0]},{"id":"bowl","geometry":"box","args":[1.45,0.45,1.45],"position":[0,0.65,0],"color":"#6d5345","scale":[1,1,1],"rotation":[0,0,0]},{"id":"outer","geometry":"cone","args":[0.68,1.75,7],"position":[0,1.65,0],"color":"#ff9437","scale":[1,1,1],"rotation":[0,0,0]},{"id":"core","geometry":"cone","args":[0.32,1.06,6],"position":[0.2,1.35,0.34],"color":"#ffe8a2","scale":[1,1,1],"rotation":[0,0,0]}]},
-    house: {"pieces":[{"id":"walls","geometry":"box","args":[3,2.2,3],"position":[0,1.1,0],"color":"#a88466","scale":[1,1,1],"rotation":[0,0,0]},{"id":"roof","geometry":"cone","args":[2.55,1.55,4],"position":[0,2.95,0],"color":"#684941","scale":[1,1,1],"rotation":[0,0,0]}]}
+    // Cutaway rooms share a floor height with the approach. Separate jambs leave a real opening.
+    room: { pieces: [
+      {"id":"floor","geometry":"box","args":[3.6,0.15,4],"position":[0,-0.09,0],"color":"#ad9075","scale":[1,1,1],"rotation":[0,0,0]},
+      {"id":"back","geometry":"box","args":[3.6,2.4,0.24],"position":[0,1.2,-1.88],"color":"#987d66","scale":[1,1,1],"rotation":[0,0,0]},
+      {"id":"left-wall","geometry":"box","args":[0.24,2.4,4],"position":[-1.68,1.2,0],"color":"#987d66","scale":[1,1,1],"rotation":[0,0,0]},
+      {"id":"left-jamb","geometry":"box","args":[0.9,2.4,0.24],"position":[-1.35,1.2,1.88],"color":"#a2876e","scale":[1,1,1],"rotation":[0,0,0]},
+      {"id":"right-wall","geometry":"box","args":[0.24,2.4,4],"position":[1.68,1.2,0],"color":"#987d66","scale":[1,1,1],"rotation":[0,0,0]},
+      {"id":"right-jamb","geometry":"box","args":[0.9,2.4,0.24],"position":[1.35,1.2,1.88],"color":"#a2876e","scale":[1,1,1],"rotation":[0,0,0]},
+      {"id":"lintel","geometry":"box","args":[3.6,0.35,0.24],"position":[0,2.225,1.88],"color":"#c39d72","scale":[1,1,1],"rotation":[0,0,0]},
+      {"id":"lamp","geometry":"box","args":[0.34,0.44,0.24],"position":[0.96,1.62,-1.67],"color":"#ffe4a1","scale":[1,1,1],"rotation":[0,0,0]}
+    ] },
+    lina: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#866545","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
+    tess: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#8d5944","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]},
+    iven: {"pieces":[{"id":"coat","geometry":"box","args":[0.58,0.96,0.37],"position":[0,0.56,0],"color":"#63717c","scale":[1,1,1],"rotation":[0,0,0]},{"id":"head","geometry":"box","args":[0.36,0.36,0.36],"position":[0,1.21,0],"color":"#c9a58a","scale":[1,1,1],"rotation":[0,0,0]}]}
   },
   stats: [{"key":"capacity","name":"Capacity","base":20}],
   pools: [{"key":"vital","name":"Vital","stat":"capacity"}],
@@ -55,13 +71,16 @@ export const scene = {
   behaviors: {
     "mara-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
     "oren-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
+    "lina-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
+    "tess-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
+    "iven-station": {"graph":{"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},"profile":{"radius":0,"targetKinds":[],"poolKey":"vital"}},
     "gate-wait": {
       "graph": {"entry":"waiting","states":[{"key":"waiting","intent":{"type":"wait"},"transitions":[]}]},
       "profile": {"radius":0,"targetKinds":[],"poolKey":"vital"}
     }
   },
   entities: [
-    // Keep the gate centerline clear; each station is within the paved square.
+    // Keep the gate centerline clear and the existing outdoor stations on the square.
     {"id":"mara","name":"Mara","appearance":"mara","position":{"x":-1.7,"y":0,"z":-5.8},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"mara-station","poolKeys":["vital"]},
     {"id":"oren","name":"Oren","appearance":"oren","position":{"x":2.6,"y":0,"z":-8.2},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"oren-station","poolKeys":["vital"]},
     {"id":"stranger","name":"the stranger","appearance":"figure","position":{"x":1.5,"y":0,"z":-0.5},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"gate-wait","poolKeys":["vital"]},
@@ -71,8 +90,13 @@ export const scene = {
     {"id":"village-gate","name":"village-gate","appearance":"gate","position":{"x":0,"y":0,"z":-2},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"village-square","name":"village-square","appearance":"square","position":{"x":0,"y":0,"z":-7},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"great-flame","name":"great-flame","appearance":"brazier","position":{"x":1.3,"y":0,"z":-6.5},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"west-house","name":"west-house","appearance":"house","position":{"x":-4,"y":0,"z":-9},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
-    {"id":"east-house","name":"east-house","appearance":"house","position":{"x":4,"y":0,"z":-9},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    // Keep each station behind its doorway and off the center of the threshold.
+    {"id":"lantern-room","name":"lantern-room","appearance":"room","position":{"x":-4,"y":0,"z":-10},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"lina","name":"Lina","appearance":"lina","position":{"x":-3.45,"y":0,"z":-10.65},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"lina-station","poolKeys":["vital"]},
+    {"id":"bake-room","name":"bake-room","appearance":"room","position":{"x":4,"y":0,"z":-10},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"tess","name":"Tess","appearance":"tess","position":{"x":4.55,"y":0,"z":-10.65},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"tess-station","poolKeys":["vital"]},
+    {"id":"telling-room","name":"telling-room","appearance":"room","position":{"x":0,"y":0,"z":-13},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
+    {"id":"iven","name":"Iven","appearance":"iven","position":{"x":0.55,"y":0,"z":-13.65},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":"iven-station","poolKeys":["vital"]},
     {"id":"tree-1","name":"tree-1","appearance":"tree","position":{"x":-4,"y":0,"z":5},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"tree-2","name":"tree-2","appearance":"tree","position":{"x":4,"y":0,"z":5},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
     {"id":"tree-3","name":"tree-3","appearance":"tree","position":{"x":-4,"y":0,"z":2},"rotation":{"x":0,"y":0,"z":0},"speed":1,"behavior":null,"poolKeys":[]},
