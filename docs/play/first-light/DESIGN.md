@@ -43,3 +43,7 @@ The open arch leads straight into the square on the same ground; there is no sce
 ### Village slice 2 — Three rooms off the square
 
 The lantern room, bake room, and telling room are cutaways on the same walkable ground: no transition or new collision rules. Gold lamp pieces mark the warm interiors without adding sound or a lighting system. Lina keeps the lanterns, Tess bakes, and Iven half-remembers the old telling. Each room teaches how separate wall pieces leave a doorway and how a stationary mind and proximity greeting attach to a placed figure. Greetings remain editable in the authored data; no importer changes or quests.
+
+### Woods slice 1 — The first band
+
+The road narrows to a track on the same extended ground, with sparse trees on either side. Three editable depth thresholds in `data.js` cool and dim the canvas as the traveler walks in; walking out reverses the steps. A single pale glimmer rests just off the track at x=1.05, z=22. It is scenery: no interaction, reward, inhabitants, or second depth. The lesson is mood from plain display data, not a new lighting system.

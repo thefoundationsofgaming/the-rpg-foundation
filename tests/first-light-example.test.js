@@ -6,7 +6,8 @@ import { validateScene } from '../docs/admin/scene-model.js';
 import { createSceneWorld, createSceneDialogue } from '../docs/admin/scene-world.js';
 import { createCharacters } from '../docs/play/characters.js';
 import { loadTravelers } from '../docs/play/night-grove/logic.js';
-import { project, scene } from '../docs/play/first-light/data.js';
+import { depthFilter } from '../docs/play/first-light/app.js';
+import { project, scene, lightSteps } from '../docs/play/first-light/data.js';
 
 test('First Light example: makers can discover and open the registered example', async () => {
   const landing = new URL('../docs/index.html', import.meta.url);
@@ -161,3 +162,64 @@ for (const [roomId, npcId, speaker, side] of [["lantern-room","lina","Lina","a"]
     assert.equal(node.terminal, true);
   });
 }
+
+/** Read a placed entity from the authoritative scene snapshot, not its recipe alone. */
+function placedAt(world, id) {
+  return world.snapshot().entities.find(entity => entity.identity === world.authored.get(id));
+}
+
+test('First Light woods: continuous ground, narrowing track and trees assemble', () => {
+  const world = openingWorld();
+  const earth = scene.recipes.ground.pieces[0];
+  const road = scene.recipes.road.pieces[0];
+  const [shoulder, track] = scene.recipes.path.pieces;
+  const roadEnd = placedAt(world, 'dusk-road').position.z + road.position[2] + road.args[2] / 2;
+  // Meet edge to edge on the existing road surface, without a new scene.
+  assert.equal(roadEnd, shoulder.position[2] - shoulder.args[2] / 2);
+  assert.equal(shoulder.position[2] + shoulder.args[2] / 2, track.position[2] - track.args[2] / 2);
+  assert.ok(road.args[0] > shoulder.args[0] && shoulder.args[0] > track.args[0]);
+  assert.ok(earth.position[2] + earth.args[2] / 2 >= track.position[2] + track.args[2] / 2);
+  assert.ok(placedAt(world, 'woodland-path'));
+  const trees = scene.entities.filter(entity => entity.appearance === 'tree');
+  assert.equal(trees.length, 6);
+  assert.deepEqual(scene.recipes.tree.pieces.map(piece => piece.id), ['trunk', 'canopy', 'crown']);
+  for (const tree of trees) assert.deepEqual(placedAt(world, tree.id).position, tree.position);
+  walkUntil(world, 's', at => at.z >= 25);
+});
+
+test('First Light woods: authored display steps apply at depth and reverse', () => {
+  const world = openingWorld();
+  assert.equal(depthFilter(travelerPosition(world).z), 'none');
+  for (const step of lightSteps) {
+    walkUntil(world, 's', at => at.z >= step.fromZ);
+    assert.equal(depthFilter(travelerPosition(world).z),
+      'sepia(' + step.blue + ') hue-rotate(175deg) brightness(' + step.brightness + ')');
+  }
+  walkUntil(world, 'w', at => at.z < lightSteps[0].fromZ);
+  assert.equal(depthFilter(travelerPosition(world).z), 'none');
+});
+
+test('First Light woods: a single passive glimmer assembles beside the track', () => {
+  const world = openingWorld();
+  const glimmers = scene.entities.filter(entity => entity.appearance === 'kept-glimmer');
+  assert.equal(glimmers.length, 1);
+  const [glimmer] = glimmers;
+  assert.deepEqual(placedAt(world, glimmer.id).position, { x: 1.05, y: 0, z: 22 });
+  assert.equal(glimmer.behavior, null);
+  assert.deepEqual(glimmer.poolKeys, []);
+  assert.ok(![project.dialogue, ...project.dialogues].some(binding => binding.entity === glimmer.id));
+});
+
+test('First Light woods: scene and mood authoring data are valid', () => {
+  assert.deepEqual(validateScene(scene), scene);
+  assert.deepEqual(JSON.parse(JSON.stringify(lightSteps)), lightSteps);
+  let prior = { fromZ: scene.spawn.z, brightness: 1, blue: 0 };
+  for (const step of lightSteps) {
+    assert.ok(Number.isFinite(step.fromZ) && step.fromZ > prior.fromZ);
+    assert.ok(step.brightness > 0 && step.brightness < prior.brightness);
+    assert.ok(step.blue > prior.blue && step.blue <= 1);
+    prior = step;
+  }
+  assert.ok(scene.entities.filter(entity => entity.position.z >= lightSteps[0].fromZ)
+    .every(entity => entity.behavior === null));
+});
