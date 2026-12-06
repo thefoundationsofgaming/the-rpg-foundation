@@ -29,3 +29,7 @@ The standalone example loads an existing saved traveler into a dusk road, gate a
 ### Batch 2 — The stranger
 
 The opening road now has a waiting NPC near the gate and a short conversation about the crossing and the memories the light took. Mind and dialogue are authored data; editor import is not implemented.
+
+### Slice 3a — Headless example import
+
+The server can explicitly import a selected example into the existing public stores. The scene keeps its editable inline mind, and the dialogue and law are living definition rows. Repeating unchanged data reuses the original records; the import never overwrites edits. Nothing imports on startup or play. The admin import control and wiring are still slice 3b.
