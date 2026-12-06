@@ -315,6 +315,26 @@ export async function openHttpServer(server, { world, host = '127.0.0.1', port =
         }
         throw fail(405, 'Scene method not allowed');
       }
+      // The catalog is trusted repository data, never a module path from the request.
+      if (path === '/admin/example-projects' && ['GET', 'POST'].includes(method)) {
+        const { project, scene } = await import('../docs/play/first-light/data.js');
+        authenticate(req, 'admin');
+        if (method === 'GET') return reply(200, { projects: [{ id: project.id, title: project.title }] });
+        const data = await body(req);
+        authenticate(req, 'admin'); // A streamed body must not extend a revoked session.
+        if (data?.id !== project.id) throw fail(404, 'Unknown example project');
+        if (data.confirmed !== true) throw fail(400, 'Confirm the example project import first');
+        const { importExampleProject } = await import('./example-project-import.js');
+        const [scenes, canon] = await Promise.all([sceneStore(), definitions()]);
+        authenticate(req, 'admin'); // Recheck immediately before the synchronous writes.
+        try {
+          const result = importExampleProject(project, scene, { scenes, definitions: canon });
+          return reply(200, { scene: result.scene.id, definitions: result.definitions.map(({ kind, id }) => ({ kind, id })) });
+        } catch (error) {
+          if (error instanceof RangeError) throw fail(409, error.message);
+          throw error;
+        }
+      }
       if (admin) throw fail(404, 'Not found');
       if (path === '/characters') {
         if (method === 'GET') return reply(200, { characters: server.characters.list(account.id) });
