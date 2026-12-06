@@ -21,3 +21,7 @@ The village learns to rest the light for a remembering hour. Memories drift back
 ## What exists now
 
 This file records the design only. It does not register a project, load a scene, or add editable entries. The opening still needs project data, a playable road and gate, the flame, a stranger mind and dialogue, and checks proving the same content can be opened in the editors. Genesis SQL stays untouched. Later legs plant village interiors, two depths of woods, the memory-piece quest braid, and the remembering hour. Append future implementation notes rather than rewriting this record.
+
+### Batch 1 — Opening scaffold
+
+The standalone example loads an existing saved traveler into a dusk road, gate and square. The law is readable project data, not a runtime rule. Stranger, dialogue and editor import are not implemented.
