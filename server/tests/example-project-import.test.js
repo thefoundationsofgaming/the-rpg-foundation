@@ -98,3 +98,72 @@ test('example import: invalid input and maker edits are not overwritten', async 
   assert.throws(() => importExampleProject(project, scene, db), RangeError);
   assert.deepEqual(db.definitions.get(row.kind, row.id), edited);
 });
+
+/** Run the actual HTTP listener against fresh stores, not a mocked route. */
+test('admin example project route: auth, selection, confirmation, retry and conflict', async t => {
+  const db = await stores(t);
+  const { scenePath, canonPath } = db;
+  const name = 'example-' + randomUUID() + '.sqlite';
+  const env = process.env.RPG_DEV_ADMIN, mode = process.env.NODE_ENV;
+  Object.assign(process.env, { NODE_ENV: 'test', RPG_DEV_ADMIN: '1' });
+  let wire;
+  t.after(async () => {
+    await wire?.close();
+    if (env === undefined) delete process.env.RPG_DEV_ADMIN;
+    else process.env.RPG_DEV_ADMIN = env;
+    if (mode === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = mode;
+    for (const suffix of ['', '-wal', '-shm']) rmSync(new URL('../data/' + name + suffix, import.meta.url), { force: true });
+  });
+  wire = await openHttpServer(openServer(name), {
+    world: await composition(), terminal: { interactive: false }, scenePath, canonPath
+  });
+  const base = 'http://127.0.0.1:' + wire.address.port;
+  const path = '/admin/example-projects';
+  const post = (path, data, token) => fetch(base + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
+    body: JSON.stringify(data)
+  });
+  const selection = { id: project.id, confirmed: true };
+  const sceneId = 'example-' + project.id;
+  await t.test('requires admin auth for list and import', async () => {
+    assert.equal((await fetch(base + path)).status, 401);
+    assert.equal((await post(path, selection)).status, 401);
+    assert.equal(db.scenes.get(sceneId), null);
+  });
+  const login = await post('/admin/login', { username: 'tAdmin', password: 'admin' });
+  assert.equal(login.status, 200);
+  const { token } = await login.json();
+  await t.test('lists without writes and rejects unknown or unconfirmed choices', async () => {
+    const list = await fetch(base + path, { headers: { Authorization: 'Bearer ' + token } });
+    assert.equal(list.status, 200);
+    assert.deepEqual(await list.json(), { projects: [{ id: project.id, title: project.title }] });
+    assert.equal((await post(path, { ...selection, id: 'not-listed' }, token)).status, 404);
+    assert.equal((await post(path, { id: project.id }, token)).status, 400);
+    assert.equal(db.scenes.get(sceneId), null);
+    assert.ok(db.definitions.list().every(row => row.genesis));
+  });
+  let result;
+  await t.test('imports the chosen project only and reuses unchanged rows', async () => {
+    const first = await post(path, selection, token);
+    assert.equal(first.status, 200);
+    result = await first.json();
+    assert.equal(result.scene, sceneId);
+    assert.deepEqual(result.definitions.map(row => row.kind), ['dialogue-example', 'law-example']);
+    const saved = db.scenes.get(sceneId);
+    assert.deepEqual(saved.scene, validateScene(scene));
+    const again = await post(path, selection, token);
+    assert.equal(again.status, 200);
+    assert.deepEqual(await again.json(), result);
+    assert.deepEqual(db.scenes.get(sceneId), saved);
+    assert.equal(db.definitions.list().filter(row => !row.genesis).length, 2);
+  });
+  await t.test('returns the conflict reason and preserves the maker edit', async () => {
+    const { kind, id } = result.definitions[0];
+    const edited = db.definitions.save({ ...db.definitions.get(kind, id), data: { edited: true } });
+    const conflict = await post(path, selection, token);
+    assert.equal(conflict.status, 409);
+    assert.match((await conflict.json()).error, /already exists with edits or different data/);
+    assert.deepEqual(db.definitions.get(kind, id), edited);
+  });
+});
