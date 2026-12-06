@@ -289,4 +289,3 @@ test('First Light second depth: exact display thresholds reverse, passive glimme
   }
   assert.ok(JSON.stringify(scene).length <= 14_000);
 });
-Allow full-depth walks in First Light tests
