@@ -15,6 +15,7 @@ import { composition } from '../local-admin.js';
 import { openSceneStore } from '../scene-store.js';
 import { importExampleProject } from '../example-project-import.js';
 
+const conversations = [project.dialogue, ...project.dialogues];
 const seeds = () => CANON_FILES.flatMap(name => ['../../canon/', '../../docs/runtime/canon/']
   .map(prefix => readFileSync(new URL(prefix + name, import.meta.url))));
 
@@ -70,8 +71,11 @@ test('example import: explicit First Light data reaches existing editor loaders'
     const options = path.startsWith('/admin') ? admin : undefined;
     const { rows } = await request(path, options);
     const importedRows = rows.filter(row => !row.genesis);
-    assert.equal(importedRows.length, 2);
-    assert.deepEqual(importedRows.find(row => row.kind === 'dialogue-example').data, project.dialogue);
+    assert.equal(importedRows.length, conversations.length + 1);
+    for (const data of conversations) {
+      const id = 'example-' + project.id.length + '-' + project.id + '-' + data.tree.key;
+      assert.deepEqual(importedRows.find(row => row.kind === 'dialogue-example' && row.id === id)?.data, data);
+    }
     assert.deepEqual(importedRows.find(row => row.kind === 'law-example').data, project.law);
   }
 });
@@ -149,14 +153,14 @@ test('admin example project route: auth, selection, confirmation, retry and conf
     assert.equal(first.status, 200);
     result = await first.json();
     assert.equal(result.scene, sceneId);
-    assert.deepEqual(result.definitions.map(row => row.kind), ['dialogue-example', 'law-example']);
+    assert.deepEqual(result.definitions.map(row => row.kind), [...conversations.map(() => 'dialogue-example'), 'law-example']);
     const saved = db.scenes.get(sceneId);
     assert.deepEqual(saved.scene, validateScene(scene));
     const again = await post(path, selection, token);
     assert.equal(again.status, 200);
     assert.deepEqual(await again.json(), result);
     assert.deepEqual(db.scenes.get(sceneId), saved);
-    assert.equal(db.definitions.list().filter(row => !row.genesis).length, 2);
+    assert.equal(db.definitions.list().filter(row => !row.genesis).length, conversations.length + 1);
   });
   await t.test('returns the conflict reason and preserves the maker edit', async () => {
     const { kind, id } = result.definitions[0];
@@ -166,4 +170,40 @@ test('admin example project route: auth, selection, confirmation, retry and conf
     assert.match((await conflict.json()).error, /already exists with edits or different data/);
     assert.deepEqual(db.definitions.get(kind, id), edited);
   });
+});
+
+test('example import: zero conversations and a list-only project report exact rows', async t => {
+  const db = await stores(t);
+  const empty = importExampleProject({ id: 'empty', dialogues: [] }, scene, db);
+  assert.equal(empty.scene.id, 'example-empty');
+  assert.deepEqual(empty.definitions, []);
+  const many = { id: 'many', dialogues: project.dialogues };
+  const first = importExampleProject(many, scene, db);
+  assert.deepEqual(first.definitions.map(row => row.data), many.dialogues);
+  assert.ok(first.definitions.every(row => row.revision === 1));
+  assert.deepEqual(importExampleProject(many, scene, db), first);
+});
+
+test('example import: every edited greeting refuses retry with its identity', async t => {
+  const db = await stores(t);
+  for (const [index, data] of conversations.entries()) {
+    const example = { ...project, id: 'edited-' + index };
+    const first = importExampleProject(example, scene, db);
+    const row = first.definitions.find(row => row.data.tree?.key === data.tree.key);
+    const edited = db.definitions.save({ ...row, data: { edited: true } });
+    assert.throws(() => importExampleProject(example, scene, db), {
+      name: 'RangeError', message: 'Example definition already exists with edits or different data: ' + row.kind + '/' + row.id
+    });
+    assert.deepEqual(db.definitions.get(row.kind, row.id), edited);
+  }
+});
+
+test('example import: malformed conversation list and duplicate identities write nothing', async t => {
+  const db = await stores(t);
+  for (const dialogues of [null, {}, [null]]) {
+    assert.throws(() => importExampleProject({ ...project, dialogues }, scene, db), TypeError);
+  }
+  assert.throws(() => importExampleProject({ ...project, dialogues: [project.dialogue] }, scene, db), /Duplicate example definition/);
+  assert.equal(db.scenes.get('example-' + project.id), null);
+  assert.ok(db.definitions.list().every(row => row.genesis));
 });
