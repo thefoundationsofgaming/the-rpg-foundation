@@ -7,6 +7,7 @@
 import { DefinitionRegistry } from '../runtime/src/core/registry.js';
 import { registerStat } from '../runtime/src/systems/stats.js';
 import { registerPool } from '../runtime/src/systems/pools.js';
+import { createTravelDetector } from '../runtime/src/systems/travel.js';
 import { registerBehavior } from '../runtime/src/systems/minds.js';
 import { validateRecipe } from './appearance-model.js';
 import { GROVE } from '../play/night-grove/data.js';
@@ -28,13 +29,27 @@ export function newScene(name='Untitled place'){
 /** Maximum UTF-16 code units in serialized scene JSON, shared by the editor and server validator. */
 const MAX_SERIALIZED_SCENE_LENGTH = 28_000;
 
-/** Detached, bounded, closed envelope; seed SQL and private data are not fields. */
+/**
+ * Validate and detach a bounded scene. Optional exits use the same strict
+ * plain-data grammar as the runtime detector. Target resolution belongs
+ * to the project because an individual scene has no scene collection.
+ * @param {object} input Authored scene data.
+ * @returns {object} Detached validated scene.
+ * @throws {TypeError} Invalid scene or exit declaration.
+ */
 export function validateScene(input){
  const text=JSON.stringify(input);
  // Bound the serialized scene before cloning it or validating its fields.
  if(!text||text.length>MAX_SERIALIZED_SCENE_LENGTH)refuse(`Scene exceeds ${MAX_SERIALIZED_SCENE_LENGTH} characters`);
  const s=JSON.parse(text),expected=Object.keys(newScene()).sort().join();
- if(!s||Object.keys(s).filter(k=>k!=='libraryRefs').sort().join()!==expected||s.version!==1)refuse('Unknown scene fields or version');
+ if(!s||Object.keys(s).filter(k=>k!=='libraryRefs'&&k!=='exits').sort().join()!==expected||s.version!==1)refuse('Unknown scene fields or version');
+ // Check the original declaration as well as its JSON representation so
+ // serialization cannot disguise unsupported values or non-plain records.
+ if(Object.hasOwn(input,'exits')){
+  if(input.exits===undefined||s.exits===undefined)refuse('Scene exits must be an array');
+  createTravelDetector(input.exits);
+  createTravelDetector(s.exits);
+ }
  if(typeof s.name!=='string'||!s.name.trim()||s.name.length>100||!point(s.spawn))refuse('Scene name and finite spawn required');
  for(const field of ['tick','stride','speed'])if(!Number.isFinite(s[field])||s[field]<=0||s[field]>1000)refuse('Invalid timing or speed');
  if(!s.recipes||Array.isArray(s.recipes)||!Object.keys(s.recipes).length)refuse('Appearance shelf required');
