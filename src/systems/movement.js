@@ -61,7 +61,7 @@ function groundPrefix(from, to, footprint) {
 
 /** Single authority; inject the same population, clock and bus used by the world. */
 export class MovementSystem {
-  #entities; #clock; #events; #policy; #records = new Map(); #busy = false;
+  #segmentTravel; #entities; #clock; #events; #policy; #records = new Map(); #busy = false;
   /**
    * @param {object} options {entities, clock, events, policy?}. No subscriptions or timers.
    * Optional policy.groundFootprint is an array of {minX,maxX,minZ,maxZ} bounds.
@@ -69,7 +69,7 @@ export class MovementSystem {
    * enabled policy is saved with the movement state. Height is not constrained.
    * @throws {TypeError} Invalid services or unsafe plain-data policy.
    */
-  constructor({ entities, clock, events, policy = MOVEMENT_DEFAULTS } = {}) {
+  constructor({ entities, clock, events, segmentTravel, policy = MOVEMENT_DEFAULTS } = {}) {
     if (typeof entities?.exists !== 'function' || typeof clock?.now !== 'function'
       || typeof events?.publish !== 'function') throw new TypeError('Movement services required');
     if (!shape(policy, [...Object.keys(MOVEMENT_DEFAULTS), ...(Object.hasOwn(policy ?? {}, 'groundFootprint') ? ['groundFootprint'] : [])])
@@ -84,6 +84,8 @@ export class MovementSystem {
         !Object.values(b).every(n => Number.isFinite(n) && Math.abs(n) <= policy.maxCoordinate) ||
         b.minX >= b.maxX || b.minZ >= b.maxZ)) throw new TypeError('Invalid ground footprint');
     }
+    if (segmentTravel !== undefined && typeof segmentTravel !== 'function') throw new TypeError('Invalid movement travel hook');
+    this.#segmentTravel = segmentTravel;
     this.#entities = entities; this.#clock = clock; this.#events = events;
     this.#policy = picture(policy);
     this.#now();
@@ -215,12 +217,25 @@ export class MovementSystem {
         const notices = [];
         // A single distance budget spans waypoints; unused distance is never banked.
         let stopped = false;
+        let travel;
         while (r.transit.waypoints.length) {
           const target = r.transit.waypoints[0];
           const dx = target.x - r.position.x, dy = target.y - r.position.y, dz = target.z - r.position.z;
           const distance = Math.hypot(dx, dy, dz);
-          if (this.#policy.groundFootprint) {
-            const { fraction, last } = groundPrefix(r.position, target, this.#policy.groundFootprint);
+          let allowed = distance > budget ? budget / distance : 1;
+          const ground = this.#policy.groundFootprint && groundPrefix(r.position, target, this.#policy.groundFootprint);
+          if (ground) allowed = Math.min(allowed, ground.fraction);
+          // Check only the reachable segment, before committing ground or waypoint progress.
+          if (this.#segmentTravel && allowed > 0 && distance > 0) {
+            const end = allowed === 1 ? target : { x: r.position.x + dx * allowed, y: r.position.y + dy * allowed, z: r.position.z + dz * allowed };
+            travel = this.#segmentTravel(identity, r.position, end);
+            if (travel) {
+              r.position = travel.crossing;
+              break;
+            }
+          }
+          if (ground) {
+            const { fraction, last } = ground;
             if (fraction < 1 && distance * fraction <= budget) {
               // Clamp only the computed boundary point to remove rounding error,
               // never a requested destination. Zero progress preserves position.
@@ -243,10 +258,11 @@ export class MovementSystem {
         }
         const id = r.transit.id;
         const arrived = r.transit.waypoints.length === 0;
-        if (arrived || stopped) r.transit = null;
+        if (arrived || stopped || travel) r.transit = null;
         // Finish state first; listeners cannot interrupt or replace a route mid-tick.
         for (const n of notices) this.#event('waypointReached', r, { id, ...n });
-        if (stopped) this.#event('cancelled', r, { id, reason: 'Ground boundary' });
+        if (travel) this.#event('travel', r, { id, travel });
+        else if (stopped) this.#event('cancelled', r, { id, reason: 'Ground boundary' });
         else if (arrived) this.#event('arrived', r, { id });
       }
       return moved;

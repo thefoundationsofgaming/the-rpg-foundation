@@ -10,6 +10,7 @@ import { ManualClock } from '../runtime/src/core/clock.js';
 import { SerialIdGenerator } from '../runtime/src/core/identity.js';
 import { DefinitionRegistry } from '../runtime/src/core/registry.js';
 import { EntityRegistry } from '../runtime/src/systems/entities.js';
+import { createTravelDetector } from '../runtime/src/systems/travel.js';
 import { MovementSystem, MOVEMENT_DEFAULTS } from '../runtime/src/systems/movement.js';
 import { CombatIntentSystem } from '../runtime/src/systems/combat-intents.js';
 import { PoolSystem,registerPool } from '../runtime/src/systems/pools.js';
@@ -45,14 +46,18 @@ export function deriveGroundFootprint(scene, ids) {
 export function createSceneWorld(input,traveler,canon,project){
  const data=validateScene(input),events=new EventBus(),clock=new ManualClock(),entities=new EntityRegistry({events});
  const policy=project?.constrainToGround===true ? {...MOVEMENT_DEFAULTS,groundFootprint:deriveGroundFootprint(data,project.groundEntityIds)} : MOVEMENT_DEFAULTS;
- const movement=new MovementSystem({entities,clock,events,policy}),poolRegistry=new DefinitionRegistry(),stats=new DefinitionRegistry(),graphs=new DefinitionRegistry();
+ // The scene owns exit declarations; only the traveler can cross the seam.
+ const detector=data.exits?.length ? createTravelDetector(data.exits) : undefined;
+ let player;
+ const segmentTravel=detector && ((identity,from,to)=>identity===player ? detector(from,to) : null);
+ const movement=new MovementSystem({entities,clock,events,policy,segmentTravel}),poolRegistry=new DefinitionRegistry(),stats=new DefinitionRegistry(),graphs=new DefinitionRegistry();
  data.stats.forEach(s=>registerStat(stats,s));data.pools.forEach(p=>registerPool(poolRegistry,p));
  // BehaviorSystem's vocabulary is keyed by kind. Unique authored ids preserve
  // independently assigned profiles while leaving framework semantics untouched.
  const profiles={};for(const e of data.entities)if(e.behavior!==null){const b=data.behaviors[e.behavior];registerBehavior(graphs,{...b.graph,key:e.id});profiles[e.id]=b.profile;}
  const targets=new Map(),authored=new Map(),rotations=new Map();
  const enroll=(kind,controller,position,speed)=>{const id=entities.spawn(kind),receipt=movement.register(id,{controller,position,maxSpeed:speed});if(!receipt.accepted)throw Error(receipt.reason);targets.set(id,new StatBlock({registry:stats,events,keys:data.stats.map(s=>s.key),ids:new SerialIdGenerator('scene-stat-'+targets.size)}));return id;};
- const player=enroll('traveler','scene-player',data.spawn,data.speed);
+ player=enroll('traveler','scene-player',data.spawn,data.speed);
  for(const e of data.entities){const id=enroll(e.id,e.id,e.position,e.speed);authored.set(e.id,id);rotations.set(id,e.rotation);}
  const pools=new PoolSystem({registry:poolRegistry,targets,clock,events});
  for(const p of data.pools)pools.open(player,p.key);

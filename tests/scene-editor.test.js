@@ -59,3 +59,46 @@ test('scene-editor: invalid graph transitions, action fields and prototype ids r
 test('scene-editor: canon-backed admin shell permits only scoped WebAssembly compilation',()=>{
  const html=read('docs/admin/index.html');assert.ok(html.includes("'wasm-unsafe-eval'"));assert.ok(!html.includes("'unsafe-eval'"));
 });
+
+/** Drive explicit routes through the same host tick used by scene playback. */
+function walkSeam(scene, traveler, waypoints) {
+ const world=createSceneWorld(scene,traveler,canon), events=[];
+ for(const topic of ['started','waypointReached','arrived','cancelled','travel']) {
+  world.host.subscribe('movement.'+topic, value=>events.push([topic,value]));
+ }
+ assert.equal(world.movement.move('scene-player',{identity:world.player,id:'seam-test',waypoints}).accepted,true);
+ world.host.tick(100);
+ return {world,events};
+}
+
+test('scene travel: omitted and empty exits preserve byte-identical movement events',()=>{
+ const {traveler}=saved(), scene=newScene();
+ for(const waypoints of [[{x:.1,y:0,z:3}], [{x:2,y:0,z:3}],
+  [{x:.05,y:0,z:3},{x:.05,y:0,z:2.9}], [{...scene.spawn},{x:0,y:.1,z:3}]]) {
+  const a=walkSeam(scene,traveler,waypoints), b=walkSeam({...scene,exits:[]},traveler,waypoints);
+  assert.equal(JSON.stringify(a.events),JSON.stringify(b.events));
+  assert.equal(JSON.stringify(a.world.snapshot()),JSON.stringify(b.world.snapshot()));
+ }
+});
+
+test('scene travel: a turned waypoint route emits entry and cancels at the crossing',()=>{
+ const {traveler}=saved(), scene=newScene(), target=newScene('Arrival');
+ const entry=target.spawn;
+ scene.exits=[{targetSceneId:'arrival',entry,zone:{minX:.08,maxX:.12,minZ:2.9,maxZ:2.95}}];
+ const {world,events}=walkSeam(scene,traveler,[{x:.1,y:0,z:3},{x:.1,y:0,z:2},{x:3,y:0,z:2}]);
+ assert.deepEqual(events.map(([topic])=>topic),['started','waypointReached','travel']);
+ const {travel}=events.at(-1)[1];
+ assert.equal(travel.targetSceneId,'arrival');
+ assert.deepEqual(travel.entry,entry);
+ assert.deepEqual(travel.crossing,{x:.1,y:0,z:2.95});
+ assert.equal(travel.cancelTransit,true);
+ assert.equal(world.movement.lookup(world.player).transit,null);
+ assert.deepEqual(world.movement.lookup(world.player).position,travel.crossing);
+ world.host.tick(100);
+ assert.deepEqual(world.movement.lookup(world.player).position,travel.crossing);
+});
+
+test('scene travel: the validator rejects a malformed exit before composition',()=>{
+ const scene={...newScene(),exits:[{targetSceneId:'arrival',entry:{x:0,y:0,z:0},zone:{minX:1,maxX:1,minZ:0,maxZ:1}}]};
+ assert.throws(()=>validateScene(scene),/axis-aligned XZ rectangle/);
+});
