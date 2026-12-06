@@ -184,7 +184,9 @@ test('First Light woods: continuous ground, narrowing track and trees assemble',
   assert.equal(trees.length, 6);
   assert.deepEqual(scene.recipes['woodland-tree'].pieces.map(piece => piece.id), ['trunk', 'canopy', 'crown']);
   for (const tree of trees) assert.deepEqual(placedAt(world, tree.id).position, tree.position);
-  walkUntil(world, 's', at => at.z >= 25);
+  // Allow separate command and transit ticks across the full continuous route.
+  for (let i = 0; i < 200 && travelerPosition(world).z < 25; i++) world.step(new Set(['s']));
+  assert.ok(travelerPosition(world).z >= 25);
 });
 
 test('First Light woods: authored display steps apply at depth and reverse', () => {
