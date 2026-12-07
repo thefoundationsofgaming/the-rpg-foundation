@@ -28,3 +28,9 @@ test('landing page First Light links all target the demo', async () => {
     assert.equal(link?.[1], 'play/first-light/', label);
   }
 });
+
+test('traveler start screen identifies itself separately from the First Light demo', async () => {
+  const html = await readFile(new URL('../docs/play/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<title>The RPG Foundation</title>'));
+  assert.ok(html.includes('<h2 id="menu-title" tabindex="-1">Begin your journey</h2>'));
+});
