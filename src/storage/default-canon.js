@@ -1,6 +1,6 @@
 /**
  * Per-load canon snapshot: Node reads PUBLIC living.sqlite; browsers pull public
- * definitions, with immutable SQL fallback only on a static host's 404.
+ * definitions, with immutable SQL on GitHub Pages or on a static host's 404.
  * No DOM, game vocabulary or private server data crosses this seam.
  * @module storage/default-canon
  */
@@ -27,6 +27,7 @@ export async function loadDefaultCanon({origin}={}){
 /** Portable fetch seam permits browser-policy proofs without DOM or a local server. */
 export async function loadPublicCanon({origin,base=import.meta.url,fetcher=fetch,sources=genesisSources}={}){
  if(origin!==undefined){const url=new URL(origin);if(!['http:','https:'].includes(url.protocol)||url.origin!==origin)throw new TypeError('Invalid public canon origin');}
+ if(origin===undefined&&new URL(base).hostname.endsWith('.github.io'))return loadCanon(await sources());
  const response=await fetcher(new URL('/canon/definitions',origin??base),{cache:'no-store',credentials:'omit',redirect:'error'});
  if(response.ok)return canonFromRows((await response.json()).rows);
  if(origin!==undefined||response.status!==404)throw Error('Public canon unavailable: HTTP '+response.status);
