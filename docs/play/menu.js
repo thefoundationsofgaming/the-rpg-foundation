@@ -1,7 +1,7 @@
 /** Honest doors: a pure menu model, shared with executable contract tests. */
 import { CHARACTER_COPY } from './character-ui.js';
 export const pages = Object.freeze({
-  main: { title: 'First Light', copy: 'A quiet beginning. A real world behind the glass.', actions: [['solo','Solo'],['multiplayer','Multiplayer'],['settings','Settings'],['exit','Exit']] },
+  main: { title: 'Begin your journey', copy: 'A quiet beginning. A real world behind the glass.', actions: [['solo','Solo'],['multiplayer','Multiplayer'],['settings','Settings'],['exit','Exit']] },
   solo: { title: 'Your own horizon', copy: 'This is a start-screen demonstration, not a playable game yet.', actions: [['new-game','Create Character'],['continue','Select Character'],['main','Back']] },
   create: { title: 'Create a traveler', copy: CHARACTER_COPY.create, actions: [['solo','Back']] },
   multiplayer: { title: 'A fire to gather around', copy: 'Two doors. Neither connects to other players yet.', actions: [['coop','Co-op'],['online','Online'],['main','Back']] },
