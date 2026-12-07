@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {pages} from '../docs/play/menu.js';
 import {loadPublicCanon, genesisSources} from '../docs/runtime/src/storage/default-canon.js';
 
 const base = 'https://thefoundationsofgaming.github.io/the-rpg-foundation/runtime/src/storage/default-canon.js';
@@ -31,6 +32,7 @@ test('landing page First Light links all target the demo', async () => {
 
 test('traveler start screen identifies itself separately from the First Light demo', async () => {
   const html = await readFile(new URL('../docs/play/index.html', import.meta.url), 'utf8');
+  assert.equal(pages.main.title, 'Begin your journey');
   assert.ok(html.includes('<title>The RPG Foundation</title>'));
   assert.ok(html.includes('<h2 id="menu-title" tabindex="-1">Begin your journey</h2>'));
 });
